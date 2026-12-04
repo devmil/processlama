@@ -154,6 +154,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.3] - 2026-12-04
+
 ### Fixed
 
 - On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.

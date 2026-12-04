@@ -212,6 +212,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.3] - 2026-12-04
+
 ### Fixed
 
 - Windows: ProcessLama starts without a console window, so closing a console no longer quits it. The executable, its windows and taskbar button, the Start menu shortcut and the Apps & features entry show the ProcessLama icon: the icon is embedded as `IDI_ICON1`, the resource Qt loads for window icons, and the MSI gives its advertised shortcut and `ARPPRODUCTICON` the icon. The executable also carries version information.
@@ -687,6 +689,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.2-47...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.2-47...HEAD
-[2.0.0-beta.2]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.2-47
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.3-48...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.3-48...HEAD
+[2.0.0-beta.3]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.3-48
