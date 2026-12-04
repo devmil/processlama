@@ -1,6 +1,9 @@
 //! ProcessLama's composition root: builds the core over its adapters, the Qt
 //! objects and the QML window, and owns every lifetime until exit.
 
+// A GUI executable on Windows: no console window opens with it or keeps it alive.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod hooks;
 
 use hooks::PlatformHooks;

@@ -100,6 +100,9 @@
 
 ### Fixed
 
+- On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.
+- On Windows, the ProcessLama icon appears in the Start menu, the taskbar and the window title bar.
+- On Windows, the process tree starts with one row for the whole computer, so you can see its total CPU and memory use at a glance.
 - Text fields no longer show a touch-style drop under the cursor when a dialog opens with a prefilled name. Right-clicking selectable text on desktop opens the copy menu again.
 
 - Fixed a macOS process refresh error during busy builds or other bursts of
@@ -150,6 +153,12 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.
+- On Windows, the ProcessLama icon appears in the Start menu, the taskbar and the window title bar.
+- On Windows, the process tree starts with one row for the whole computer, so you can see its total CPU and memory use at a glance.
 
 ## [2.0.0-beta.2] - 2026-11-24
 

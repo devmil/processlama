@@ -25177,7 +25177,7 @@ DEALINGS IN THE SOFTWARE.
 ## processtree 0.1.0
 
 Declared license: `MIT`  
-Source: `git+https://github.com/devmil/processtree-rust.git?rev=25a3e0e1226e278d0f7e6ce8a97324764b553f8a#25a3e0e1226e278d0f7e6ce8a97324764b553f8a`
+Source: `git+https://github.com/devmil/processtree-rust.git?rev=76400558b752e447d564923504da33dafad676af#76400558b752e447d564923504da33dafad676af`
 
 ### LICENSE
 
