@@ -100,6 +100,7 @@
 
 ### Fixed
 
+- Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.
 - On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.
 - On Windows, the ProcessLama icon appears in the Start menu, the taskbar and the window title bar.
 - On Windows, the process tree starts with one row for the whole computer, so you can see its total CPU and memory use at a glance.
@@ -153,6 +154,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.
 
 ## [2.0.0-beta.3] - 2026-12-04
 

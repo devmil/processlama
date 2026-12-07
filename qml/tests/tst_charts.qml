@@ -47,12 +47,22 @@ Item {
             // Whole device pixels: equal bars and equal separators everywhere.
             compare(plot.pitch * dpr, Math.round(plot.pitch * dpr))
             compare(plot.barWidth * dpr, Math.round(plot.barWidth * dpr))
-            for (let i = 0; i + 1 < bars.count; ++i)
-                fuzzyCompare(bars.itemAt(i + 1).x0 - bars.itemAt(i).x0, plot.pitch, 1e-9)
-            // The newest slot ends flush with the right edge.
-            const last = bars.itemAt(bars.count - 1)
-            fuzzyCompare((last.x0 + plot.barWidth) * dpr, Math.floor(plot.width * dpr), 1e-6)
-            verify(bars.itemAt(0).x0 >= 0)
+            for (const offset of [0, 1, 0.5, 1.3]) {
+                chart.x = offset
+                for (let i = 0; i < bars.count; ++i) {
+                    const leftDev = (plot.sceneX + bars.itemAt(i).x0) * dpr
+                    const rightDev = (plot.sceneX + bars.itemAt(i).x0 + plot.barWidth) * dpr
+                    fuzzyCompare(leftDev, Math.round(leftDev), 1e-6)
+                    fuzzyCompare(rightDev, Math.round(rightDev), 1e-6)
+                    if (i + 1 < bars.count)
+                        fuzzyCompare(bars.itemAt(i + 1).x0 - bars.itemAt(i).x0, plot.pitch, 1e-6)
+                }
+                // The newest slot ends flush with the snapped right edge.
+                const last = bars.itemAt(bars.count - 1)
+                fuzzyCompare((plot.sceneX + last.x0 + plot.barWidth) * dpr, plot.rightPx, 1e-6)
+                verify(bars.itemAt(0).x0 >= -1e-6)
+            }
+            chart.x = 0
         }
 
         function test_diverging_labels_rates() {
