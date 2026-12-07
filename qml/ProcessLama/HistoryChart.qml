@@ -122,17 +122,39 @@ Rectangle {
                 anchors.leftMargin: Theme.space.s3
                 anchors.right: parent.right
                 height: parent.height
-                // Bars sit on a pitch of whole device pixels, so every bar and
-                // every separator has the same width at any scale factor and
-                // any sub-pixel offset of the chart. The separator is one
-                // logical pixel; the remainder of the width stays empty on the
-                // left, and the newest bar ends flush with the right edge.
-                readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+                // Bars sit on a pitch of whole window device pixels, so every bar
+                // and every separator has the same width at any scale factor and
+                // any fractional chart offset. Window.window.devicePixelRatio
+                // reflects Wayland fractional scaling (e.g. 1.25x, 1.5x), whereas
+                // Screen.devicePixelRatio only reports the integer output scale.
+                // Snapping originPx to the window's physical pixel grid keeps
+                // every bar edge 0.5 px away from pixel centers so float32
+                // rasterization cannot swallow 1 px gaps.
+                readonly property real dpr: {
+                    const windowDpr = Window.window ? Window.window.devicePixelRatio : 0
+                    if (windowDpr > 0)
+                        return windowDpr
+                    return Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+                }
+                readonly property real sceneX: {
+                    void x
+                    void width
+                    void root.x
+                    void root.width
+                    void (Window.window ? Window.window.width : 0)
+                    void dpr
+                    return Window.window ? mapToItem(null, 0, 0).x : 0
+                }
+                readonly property int leftPx: Math.ceil(sceneX * dpr - 1e-6)
+                readonly property int rightPx: Math.floor((sceneX + width) * dpr + 1e-6)
+                readonly property int plotPx: Math.max(0, rightPx - leftPx)
                 readonly property int gapPx: Math.max(1, Math.round(dpr))
-                readonly property int pitchPx: Math.max(gapPx + 1, Math.floor(width * dpr / root.slots))
+                readonly property int pitchPx: Math.max(gapPx + 1, Math.floor((plotPx + gapPx) / root.slots))
+                readonly property int barPx: pitchPx - gapPx
                 readonly property real pitch: pitchPx / dpr
-                readonly property real barWidth: (pitchPx - gapPx) / dpr
-                readonly property real origin: (Math.floor(width * dpr) - root.slots * pitchPx + gapPx) / dpr
+                readonly property real barWidth: barPx / dpr
+                readonly property int originPx: rightPx - (root.slots * pitchPx - gapPx)
+                readonly property real origin: originPx / dpr - sceneX
                 readonly property real zeroY: root.diverging ? height / 2 : height
                 readonly property real span: root.diverging ? height / 2 : height
                 readonly property real effectiveMax: Math.max(0.1, root.scaleMax)
@@ -156,7 +178,7 @@ Rectangle {
                         readonly property int sample: index - root.leading
                         readonly property bool present: sample >= 0 && sample < root.sampleCount
                         readonly property bool latest: present && sample === root.highlighted
-                        readonly property real x0: chart.origin + index * chart.pitch
+                        readonly property real x0: (chart.originPx + index * chart.pitchPx) / chart.dpr - chart.sceneX
                         readonly property real upper: present ? root.sampleAt(root.samples, sample) : NaN
                         readonly property real lower: present && root.diverging ? root.sampleAt(root.lowerSamples, sample) : NaN
                         readonly property real upperHeight: isFinite(upper) ? chart.span * Math.max(0, Math.min(1, upper / chart.effectiveMax)) : 0
