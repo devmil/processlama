@@ -155,6 +155,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.4] - 2026-12-07
+
 ### Fixed
 
 - Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.

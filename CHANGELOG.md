@@ -213,6 +213,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.4] - 2026-12-07
+
 ### Fixed
 
 - History charts keep uniform bars and gaps on fractionally scaled displays (such as 1.25× and 1.5× on Wayland): `HistoryChart` now reads `Window.window.devicePixelRatio` instead of `Screen.devicePixelRatio` (which reports the integer output scale on Wayland) and snaps its bar edges to the window's physical pixel grid so sub-pixel chart offsets cannot jitter bar widths or swallow one-pixel gaps.
@@ -694,6 +696,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.3-48...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.3-48...HEAD
-[2.0.0-beta.3]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.3-48
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.4-49...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.4-49...HEAD
+[2.0.0-beta.4]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.4-49
