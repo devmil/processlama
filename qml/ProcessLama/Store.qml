@@ -10,8 +10,14 @@ QtObject {
     property var tree: null
     /// The window's dialog and toast orchestration (Actions.qml).
     property var actions: null
-    /// Whether the inspector island is shown.
-    property bool inspectorOpen: true
+    /// Whether the inspector island is expanded; collapsed, it is a summary
+    /// strip. Persisted in the settings.
+    readonly property bool inspectorOpen: !(settings.inspectorCollapsed ?? false)
+    /// Whether the sidebar is expanded; collapsed, it is an icon rail.
+    readonly property bool sidebarOpen: !(settings.sidebarCollapsed ?? false)
+    /// Whether the inspector's overview sums the selection's subtree (the
+    /// expanded inspector and its collapsed strip show the same scope).
+    property bool inspectorTreeScope: true
     /// The inspector's tab: overview, details, network, threads, files.
     property int inspectorTab: 0
     /// Whether the inspector shows a page that reads the selection's detail:
@@ -23,6 +29,11 @@ QtObject {
     signal treeSearchRequested()
     /// Cmd/Ctrl+T: the tab strip opens its "+" menu.
     signal tabMenuRequested()
+
+    function setInspectorOpen(open) { if (app) app.setInspectorCollapsed(!open) }
+    function setSidebarOpen(open) { if (app) app.setSidebarCollapsed(!open) }
+    function toggleInspector() { setInspectorOpen(!inspectorOpen) }
+    function toggleSidebar() { setSidebarOpen(!sidebarOpen) }
 
     function requestTreeSearch() { treeSearchRequested() }
     function requestTabMenu() { tabMenuRequested() }

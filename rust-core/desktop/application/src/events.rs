@@ -137,6 +137,8 @@ pub enum Command {
     ResetColumnWidth(String),
     SetInspectorWidth(f64),
     ResetInspectorWidth,
+    SetSidebarCollapsed(bool),
+    SetInspectorCollapsed(bool),
     SetAppearance(AppearanceMode),
     SetRowHeatmap(bool),
     SetRowDensity(RowDensity),

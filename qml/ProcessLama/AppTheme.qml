@@ -22,6 +22,12 @@ QtObject {
     readonly property real dimmedRow: 0.45
 
     readonly property real sidebarWidth: 216
+    /// The collapsed sidebar: an icon rail.
+    readonly property real sidebarRailWidth: 44
+    /// The collapsed inspector: a summary strip.
+    readonly property real inspectorStripWidth: 56
+    /// Where a pane's collapse button sits, open or collapsed.
+    readonly property real paneToggleTop: Theme.space.s4
     readonly property real toolbarLabelBreakpoint: 1120
     readonly property real searchMaxWidth: 440
     readonly property real macTrafficLightsEnd: 79

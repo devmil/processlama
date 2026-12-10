@@ -16,7 +16,7 @@ MeridianIsland {
     readonly property var histories: view.histories ?? null
     readonly property bool networkUnavailable: session.networkUnavailable ?? false
     readonly property int tab: Store.inspectorTab
-    property bool treeScope: true
+    readonly property bool treeScope: Store.inspectorTreeScope
 
     // The network banner: install the local service, or copy a remote host's
     // install command and read the guide.
@@ -77,8 +77,8 @@ MeridianIsland {
             id: headerRow
             anchors.left: headerIcon.right
             anchors.leftMargin: Theme.space.s5
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.space.s6
+            anchors.right: collapse.left
+            anchors.rightMargin: Theme.space.s3
             y: Theme.space.s6
             MeridianText {
                 width: parent.width
@@ -95,6 +95,16 @@ MeridianIsland {
                 text: inspector.hasProcess ? L10n.t("pidPlatform", [inspector.view.pid, inspector.session.platform ?? ""])
                                            : L10n.t("noProcessSelected")
             }
+        }
+        // Sits where the collapsed strip shows it, so it stays put while
+        // the inspector folds.
+        PaneToggle {
+            id: collapse
+            edge: Qt.RightEdge
+            open: true
+            x: parent.width - width - (AppTheme.inspectorStripWidth - width) / 2
+            y: AppTheme.paneToggleTop
+            onClicked: Store.setInspectorOpen(false)
         }
     }
 
@@ -391,7 +401,7 @@ MeridianIsland {
                 controlSize: MeridianButton.Small
                 value: inspector.treeScope ? "tree" : "process"
                 segments: [{ value: "tree", label: L10n.t("tree") }, { value: "process", label: L10n.t("processScope") }]
-                onActivated: value => inspector.treeScope = value === "tree"
+                onActivated: value => Store.inspectorTreeScope = value === "tree"
             }
             Item { visible: overviewContent.row !== null; width: 1; height: Theme.space.s5 }
 

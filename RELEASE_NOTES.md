@@ -13,6 +13,8 @@
 
 ### Added
 
+- Collapse the sidebar and the inspector to slim strips with the button at the top of each (or Ctrl+B and Ctrl+I) to give the process tree more room. The collapsed sidebar keeps pinned processes, snapshots and saved filters one click away, and the collapsed inspector still shows the selected process's CPU, memory, GPU, network and storage at a glance. ProcessLama remembers which panes you collapsed.
+
 - The Linux AppImage now updates itself: install a new release from the update dialog and restart, without visiting the downloads page.
 - Add a remote host as `user@host` or by hostname, not only by an alias from your `~/.ssh/config`, as long as it signs in without a password.
 
@@ -154,6 +156,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Added
+
+- Collapse the sidebar and the inspector to slim strips with the button at the top of each (or Ctrl+B and Ctrl+I) to give the process tree more room. The collapsed sidebar keeps pinned processes, snapshots and saved filters one click away, and the collapsed inspector still shows the selected process's CPU, memory, GPU, network and storage at a glance. ProcessLama remembers which panes you collapsed.
 
 ## [2.0.0-beta.4] - 2026-12-07
 

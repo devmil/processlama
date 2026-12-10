@@ -11,14 +11,67 @@
     "description": "Subtitle shown next to the app title in the window header."
   },
 
-  "hideInspector": "Hide inspector",
+  "hideInspector": "Collapse inspector",
   "@hideInspector": {
-    "description": "Tooltip for the button that hides the inspector panel."
+    "description": "Tooltip for the button that collapses the inspector panel to its summary strip."
   },
 
-  "showInspector": "Show inspector",
+  "showInspector": "Expand inspector",
   "@showInspector": {
-    "description": "Tooltip for the button that shows the inspector panel."
+    "description": "Tooltip for the button that expands the collapsed inspector panel."
+  },
+
+  "collapseSidebar": "Collapse sidebar",
+  "@collapseSidebar": {
+    "description": "Tooltip for the button that collapses the sidebar to an icon rail."
+  },
+
+  "expandSidebar": "Expand sidebar",
+  "@expandSidebar": {
+    "description": "Tooltip for the button that expands the collapsed sidebar."
+  },
+
+  "railPinnedProcess": "{name} · PID {pid}",
+  "@railPinnedProcess": {
+    "description": "Tooltip of a pinned process in the collapsed sidebar.",
+    "placeholders": {
+      "name": { "type": "String", "example": "systemd" },
+      "pid": { "type": "int", "example": "1" }
+    }
+  },
+
+  "railSavedFilter": "{filter} · {count} matches",
+  "@railSavedFilter": {
+    "description": "Tooltip of a saved filter in the collapsed sidebar.",
+    "placeholders": {
+      "filter": { "type": "String", "example": "cpu>10" },
+      "count": { "type": "int", "example": "4" }
+    }
+  },
+
+  "stripCpu": "CPU",
+  "@stripCpu": {
+    "description": "Very short CPU label in the collapsed inspector strip (at most 4 characters)."
+  },
+
+  "stripMemory": "RAM",
+  "@stripMemory": {
+    "description": "Very short memory label in the collapsed inspector strip (at most 4 characters)."
+  },
+
+  "stripGpu": "GPU",
+  "@stripGpu": {
+    "description": "Very short GPU label in the collapsed inspector strip (at most 4 characters)."
+  },
+
+  "stripNetwork": "NET",
+  "@stripNetwork": {
+    "description": "Very short network label in the collapsed inspector strip (at most 4 characters)."
+  },
+
+  "stripStorage": "I/O",
+  "@stripStorage": {
+    "description": "Very short storage throughput label in the collapsed inspector strip (at most 4 characters)."
   },
 
   "checkForUpdates": "Check for updates",

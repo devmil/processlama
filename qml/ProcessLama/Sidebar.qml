@@ -4,9 +4,12 @@ import QtQuick.Templates as T
 import Meridian
 
 // The sidebar on ground: pinned processes, the live system and saved
-// snapshots, and saved filters; the brand button opens About.
+// snapshots, and saved filters; the brand button opens About. Collapsed, the
+// same entries remain as an icon rail; the toggle and the brand keep their
+// place while it folds.
 Item {
     id: sidebar
+    clip: true
 
     readonly property var app: Store.app
     readonly property var pinned: (app.pinnedRows ?? []).slice(0, 6)
@@ -14,6 +17,7 @@ Item {
     readonly property var filters: (app.savedFilters ?? []).slice(0, 8)
     readonly property string selectedKey: Store.tree ? Store.tree.selectedKey : ""
     readonly property string loadedPath: Store.session.loadedSnapshotPath ?? ""
+    readonly property bool open: Store.sidebarOpen
     property var menuSnapshot: null
     property string menuFilter: ""
 
@@ -27,12 +31,53 @@ Item {
         wrapMode: Text.Wrap
     }
 
+    PaneToggle {
+        id: toggle
+        edge: Qt.LeftEdge
+        open: sidebar.open
+        x: parent.width - width - (AppTheme.sidebarRailWidth - width) / 2
+        y: AppTheme.paneToggleTop
+        z: 1
+        onClicked: Store.toggleSidebar()
+    }
+
+    SidebarRail {
+        anchors.top: toggle.bottom
+        anchors.topMargin: Theme.space.s4
+        anchors.bottom: brand.top
+        anchors.bottomMargin: Theme.space.s2
+        width: AppTheme.sidebarRailWidth
+        visible: opacity > 0
+        opacity: sidebar.open ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Motion.emphasized } }
+        pinned: sidebar.pinned
+        snapshots: sidebar.snapshots
+        filters: sidebar.filters
+        selectedKey: sidebar.selectedKey
+        loadedPath: sidebar.loadedPath
+        onSnapshotMenuRequested: (snapshot, anchor, x, y) => {
+            sidebar.menuSnapshot = snapshot
+            snapshotMenu.popup(anchor, x, y)
+        }
+        onFilterMenuRequested: (filter, anchor, x, y) => {
+            sidebar.menuFilter = filter
+            filterMenu.popup(anchor, x, y)
+        }
+    }
+
+    // The open sidebar keeps its full width while the pane narrows, so its
+    // rows clip instead of reflowing.
     Flickable {
         id: scroller
         MeridianWheelScroll { flickable: scroller }
+        // The first section's title lines up with the toggle.
         anchors.top: parent.top
+        anchors.topMargin: Math.max(0, toggle.y + toggle.height / 2 - Theme.space.s4 - Math.max(Metrics.navSectionHeight, Theme.size.minTarget) / 2)
         anchors.bottom: brand.top
-        width: parent.width
+        width: AppTheme.sidebarWidth
+        visible: opacity > 0
+        opacity: sidebar.open ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Motion.emphasized } }
         contentHeight: sections.height + Theme.space.s3
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -145,7 +190,7 @@ Item {
     T.AbstractButton {
         id: brand
         anchors.bottom: parent.bottom
-        x: Theme.space.s3
+        x: Math.round((AppTheme.sidebarRailWidth - width) / 2)
         width: Theme.size.control
         height: Theme.size.control
         hoverEnabled: true

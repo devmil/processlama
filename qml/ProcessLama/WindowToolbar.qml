@@ -183,15 +183,6 @@ Item {
         }
         MeridianToolbarButton {
             anchors.verticalCenter: parent.verticalCenter
-            text: L10n.t("inspector")
-            tooltip: Store.inspectorOpen ? L10n.t("hideInspector") : L10n.t("showInspector")
-            iconName: "panel-right"
-            selected: Store.inspectorOpen
-            showLabel: toolbar.showLabels
-            onClicked: Store.inspectorOpen = !Store.inspectorOpen
-        }
-        MeridianToolbarButton {
-            anchors.verticalCenter: parent.verticalCenter
             text: L10n.t("preferences")
             iconName: "settings"
             showLabel: toolbar.showLabels
