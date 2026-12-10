@@ -273,6 +273,10 @@ pub struct AppSettings {
     pub visible_columns: Vec<String>,
     pub column_widths: BTreeMap<String, f64>,
     pub inspector_width: f64,
+    /// The sidebar shows as a narrow rail.
+    pub sidebar_collapsed: bool,
+    /// The inspector shows as a narrow summary strip.
+    pub inspector_collapsed: bool,
     pub process_sort_column: SortColumn,
     pub process_sort_direction: SortDirection,
     pub appearance_mode: AppearanceMode,
@@ -292,6 +296,8 @@ impl Default for AppSettings {
             visible_columns: default_visible_columns(),
             column_widths: BTreeMap::new(),
             inspector_width: DEFAULT_INSPECTOR_WIDTH,
+            sidebar_collapsed: false,
+            inspector_collapsed: false,
             process_sort_column: SortColumn::TreeCpu,
             process_sort_direction: SortDirection::Descending,
             appearance_mode: AppearanceMode::System,
@@ -313,6 +319,8 @@ impl AppSettings {
             "visible_columns": self.visible_columns,
             "column_widths": self.column_widths,
             "inspector_width": self.inspector_width,
+            "sidebar_collapsed": self.sidebar_collapsed,
+            "inspector_collapsed": self.inspector_collapsed,
             "process_sort_column": self.process_sort_column.name(),
             "process_sort_direction": self.process_sort_direction.name(),
             "appearance_mode": self.appearance_mode.name(),
@@ -367,6 +375,12 @@ impl AppSettings {
         }
         if let Some(v) = map.get("inspector_width").and_then(Value::as_f64) {
             settings.inspector_width = v;
+        }
+        if let Some(v) = map.get("sidebar_collapsed").and_then(Value::as_bool) {
+            settings.sidebar_collapsed = v;
+        }
+        if let Some(v) = map.get("inspector_collapsed").and_then(Value::as_bool) {
+            settings.inspector_collapsed = v;
         }
         if let Some(column) = map
             .get("process_sort_column")
@@ -436,6 +450,8 @@ mod tests {
         settings.saved_filters = vec!["all:foo".into()];
         settings.release_channel = ReleaseChannel::Beta;
         settings.reduce_background_refresh = false;
+        settings.sidebar_collapsed = true;
+        settings.inspector_collapsed = true;
         let back = AppSettings::from_json(&settings.to_json(), &AppSettings::default());
         assert_eq!(back, settings);
     }
@@ -444,6 +460,13 @@ mod tests {
     fn stored_settings_without_the_energy_setting_save_energy() {
         let settings = AppSettings::from_json(&json!({}), &AppSettings::default());
         assert!(settings.reduce_background_refresh);
+    }
+
+    #[test]
+    fn stored_settings_without_pane_state_show_both_panes() {
+        let settings = AppSettings::from_json(&json!({}), &AppSettings::default());
+        assert!(!settings.sidebar_collapsed);
+        assert!(!settings.inspector_collapsed);
     }
 
     #[test]

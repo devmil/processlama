@@ -657,6 +657,12 @@ impl AppCore {
                     settings.inspector_width = processlama_domain::DEFAULT_INSPECTOR_WIDTH;
                 });
             }
+            Command::SetSidebarCollapsed(value) => {
+                self.change_settings(true, |settings| settings.sidebar_collapsed = value)
+            }
+            Command::SetInspectorCollapsed(value) => {
+                self.change_settings(true, |settings| settings.inspector_collapsed = value)
+            }
             Command::SetAppearance(mode) => {
                 self.change_settings(true, |settings| settings.appearance_mode = mode)
             }

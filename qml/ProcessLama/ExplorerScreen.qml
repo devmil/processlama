@@ -42,16 +42,21 @@ Item {
         anchors.leftMargin: Theme.space.s3
         anchors.rightMargin: Theme.space.s3
 
+        // Both side panes fold to a strip: the sidebar to an icon rail, the
+        // inspector to a summary island.
         Sidebar {
             id: sidebar
-            width: AppTheme.sidebarWidth
+            width: Store.sidebarOpen ? AppTheme.sidebarWidth : AppTheme.sidebarRailWidth
+            Behavior on width {
+                NumberAnimation { duration: Motion.emphasized; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            }
             height: parent.height
         }
 
         TreeIsland {
             id: treeIsland
             x: sidebar.width + Theme.space.s3
-            width: Math.max(0, inspectorHost.x - x - (Store.inspectorOpen ? resize.width : 0))
+            width: Math.max(0, inspectorHost.x - x - (Store.inspectorOpen ? resize.width : Theme.space.s3))
             height: parent.height
         }
 
@@ -87,7 +92,7 @@ Item {
         // room for the island's shadow.
         Item {
             id: inspectorHost
-            property real openWidth: Store.inspectorOpen ? screen.inspectorWidth : 0
+            property real openWidth: Store.inspectorOpen ? screen.inspectorWidth : AppTheme.inspectorStripWidth
             Behavior on openWidth {
                 enabled: screen.dragInspectorWidth < 0
                 NumberAnimation { duration: Motion.emphasized; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
@@ -100,13 +105,23 @@ Item {
                 anchors.fill: parent
                 anchors.margins: -Theme.space.s2
                 clip: true
+                // Right-aligned, so its collapse button stays put as it folds.
                 Inspector {
-                    x: Theme.space.s2
+                    x: Theme.space.s2 + inspectorHost.width - width
                     y: Theme.space.s2
                     width: screen.inspectorWidth
                     height: inspectorHost.height
                     visible: opacity > 0
                     opacity: Store.inspectorOpen ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Motion.emphasized } }
+                }
+                InspectorStrip {
+                    x: Theme.space.s2 + inspectorHost.width - width
+                    y: Theme.space.s2
+                    width: AppTheme.inspectorStripWidth
+                    height: inspectorHost.height
+                    visible: opacity > 0
+                    opacity: Store.inspectorOpen ? 0 : 1
                     Behavior on opacity { NumberAnimation { duration: Motion.emphasized } }
                 }
             }

@@ -89,6 +89,7 @@ Window {
                 case "licenses": actions.showLicenses(); break
                 case "inspector": Store.inspectorTab = Number(argument ?? 0); break
                 case "select": appWindow.app.selectNextVisible(); break
+                case "pin": appWindow.app.togglePin(Store.tree.selectedKey); break
                 case "search": appWindow.app.setTreeSearch(argument ?? ""); Store.requestTreeSearch(); break
                 case "filter": appWindow.app.setFilter(argument ?? ""); break
                 case "menu": Store.requestTabMenu(); break
@@ -96,7 +97,10 @@ Window {
                 case "light": appWindow.app.setAppearance("light"); break
                 case "editor": actions.showRemoteHostEditor(null, false); break
                 case "freeze": appWindow.app.toggleFrozen(); break
-                case "inspector-off": Store.inspectorOpen = false; break
+                case "inspector-off": Store.setInspectorOpen(false); break
+                case "inspector-on": Store.setInspectorOpen(true); break
+                case "sidebar-off": Store.setSidebarOpen(false); break
+                case "sidebar-on": Store.setSidebarOpen(true); break
                 case "focus": appWindow.app.focusSelectedSubtree(); break
                 case "update": actions.showUpdateAvailable("1.0.0-beta.38", "45", "1.0.0-beta.39", "46", argument !== "link"); break
                 case "update-stage": actions.previewUpdateStage(argument ?? "installing"); break
@@ -151,6 +155,8 @@ Window {
     Shortcut { sequence: "F11"; onActivated: appWindow.visibility === Window.FullScreen ? appWindow.showNormal() : appWindow.showFullScreen() }
     Shortcut { sequences: [StandardKey.Find]; context: Qt.ApplicationShortcut; onActivated: Store.requestTreeSearch() }
     Shortcut { sequence: "Ctrl+T"; onActivated: Store.requestTabMenu() }
+    Shortcut { sequence: "Ctrl+B"; onActivated: Store.toggleSidebar() }
+    Shortcut { sequence: "Ctrl+I"; onActivated: Store.toggleInspector() }
     Shortcut { sequence: "Ctrl+Shift+["; onActivated: appWindow.app.cycleTabs(true) }
     Shortcut { sequence: "Ctrl+Shift+]"; onActivated: appWindow.app.cycleTabs(false) }
     Shortcut { sequence: "Ctrl+{"; onActivated: appWindow.app.cycleTabs(true) }

@@ -14,6 +14,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Added
 
+- The sidebar and the inspector collapse to narrow strips with the same toggle at the top of each pane (Ctrl+B and Ctrl+I). The collapsed sidebar is an icon rail of pinned processes, the live system, snapshots and saved filters, with tooltips and context menus; the collapsed inspector is a 56 px summary island with the selection's avatar and PID, CPU, memory, GPU, network and storage values with short trends, and the process name down its spine; a click on it expands the inspector. The toolbar's Inspector button moved into the inspector. Both states persist (`sidebar_collapsed`, `inspector_collapsed` in settings), and the expanded and collapsed inspector share the Tree/Process scope.
+
 - The Linux AppImage updates itself, like Sparkle on macOS: when a check finds a newer release, ProcessLama downloads its AppImage, checks the size and SHA-256 from the release list and an Ed25519 `updateSignature` by the Sparkle key over build, architecture, size and hash (`scripts/lib/update_signature.py`; the app embeds the public key), renames it over the running file and offers a restart. Downloads are bounded at 512 MiB and written next to the AppImage, so a failed or tampered download leaves it untouched. Other Linux packages keep opening the downloads page. The release workflow signs the AppImage while publishing, and `MeridianWheelScroll` now synthesizes touchpad momentum only on Qt Wayland.
 
 - Remote hosts accept an SSH destination of the form `user@host` (or a plain hostname) besides a `~/.ssh/config` alias, for hosts that sign in without a password through existing keys or the agent. Validation (`is_valid_alias` and the host editor) takes a host or `user@host`, each part starting with a letter or digit and holding letters, digits, `.`, `_` or `-`, at most 128 characters; ports, URIs and options are still refused, and the destination stays one argument after `--`. The remote helper keeps its version.
@@ -212,6 +214,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   process tree instead of looking like another copy of the parent app bundle.
 
 ## [Unreleased Beta]
+
+### Added
+
+- The sidebar and the inspector collapse to narrow strips with the same toggle at the top of each pane (Ctrl+B and Ctrl+I). The collapsed sidebar is an icon rail of pinned processes, the live system, snapshots and saved filters, with tooltips and context menus; the collapsed inspector is a 56 px summary island with the selection's avatar and PID, CPU, memory, GPU, network and storage values with short trends, and the process name down its spine; a click on it expands the inspector. The toolbar's Inspector button moved into the inspector. Both states persist (`sidebar_collapsed`, `inspector_collapsed` in settings), and the expanded and collapsed inspector share the Tree/Process scope.
 
 ## [2.0.0-beta.4] - 2026-12-07
 

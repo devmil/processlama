@@ -415,6 +415,14 @@ mod app_state {
             self.send(Command::ResetInspectorWidth);
         }
         #[qslot]
+        fn set_sidebar_collapsed(&mut self, value: bool) {
+            self.send(Command::SetSidebarCollapsed(value));
+        }
+        #[qslot]
+        fn set_inspector_collapsed(&mut self, value: bool) {
+            self.send(Command::SetInspectorCollapsed(value));
+        }
+        #[qslot]
         fn set_appearance(&mut self, value: String) {
             self.send(Command::SetAppearance(AppearanceMode::parse(&value)));
         }

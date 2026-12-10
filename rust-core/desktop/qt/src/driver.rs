@@ -301,6 +301,8 @@ fn settings_json(core: &AppCore) -> Value {
         "visibleColumns": processlama_domain::normalized_visible_columns(&settings.visible_columns),
         "columnWidths": settings.column_widths,
         "inspectorWidth": settings.inspector_width,
+        "sidebarCollapsed": settings.sidebar_collapsed,
+        "inspectorCollapsed": settings.inspector_collapsed,
         "appearanceMode": settings.appearance_mode.name(),
         "rowHeatmap": settings.row_heatmap,
         "rowDensity": settings.row_density.name(),
