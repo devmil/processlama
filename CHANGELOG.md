@@ -215,6 +215,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.5] - 2026-12-10
+
 ### Added
 
 - The sidebar and the inspector collapse to narrow strips with the same toggle at the top of each pane (Ctrl+B and Ctrl+I). The collapsed sidebar is an icon rail of pinned processes, the live system, snapshots and saved filters, with tooltips and context menus; the collapsed inspector is a 56 px summary island with the selection's avatar and PID, CPU, memory, GPU, network and storage values with short trends, and the process name down its spine; a click on it expands the inspector. The toolbar's Inspector button moved into the inspector. Both states persist (`sidebar_collapsed`, `inspector_collapsed` in settings), and the expanded and collapsed inspector share the Tree/Process scope.
@@ -702,6 +704,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.4-49...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.4-49...HEAD
-[2.0.0-beta.4]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.4-49
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.5-50...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.5-50...HEAD
+[2.0.0-beta.5]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.5-50

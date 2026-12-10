@@ -157,6 +157,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.5] - 2026-12-10
+
 ### Added
 
 - Collapse the sidebar and the inspector to slim strips with the button at the top of each (or Ctrl+B and Ctrl+I) to give the process tree more room. The collapsed sidebar keeps pinned processes, snapshots and saved filters one click away, and the collapsed inspector still shows the selected process's CPU, memory, GPU, network and storage at a glance. ProcessLama remembers which panes you collapsed.
