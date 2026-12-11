@@ -158,6 +158,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.6] - 2026-12-11
+
 ### Fixed
 
 - On Linux, the process tree no longer collapses to only `systemd` and `kthreadd` or loses its selection, pins and metric histories after waking from standby.

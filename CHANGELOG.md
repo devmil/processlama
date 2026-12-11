@@ -216,6 +216,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.6] - 2026-12-11
+
 ### Fixed
 
 - Linux: the process tree stays expanded and keeps its selection, pins and metric histories after standby/resume or clock adjustments. `processtree` now caches `/proc/stat`'s `btime` per process lifetime instead of re-reading it on every poll, `ProcessSession` remaps identity-keyed state when a host-wide `start_time_unix_ms` shift occurs (such as a remote helper reconnecting after standby), and `ProcessTreeModel` falls back to a controlled model reset on wholesale disjoint row replacements. Remote helper compatibility stays at version 3.
@@ -710,6 +712,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.5-50...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.5-50...HEAD
-[2.0.0-beta.5]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.5-50
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.6-51...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.6-51...HEAD
+[2.0.0-beta.6]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.6-51
