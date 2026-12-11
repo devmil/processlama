@@ -72,6 +72,23 @@ impl Bounds {
     }
 }
 
+/// Whether `next` shares no process identities with `before` when neither
+/// prefix nor suffix matches. A wholesale replacement (for example loading a
+/// snapshot or recovering from an unremapped identity shift) is cleaner and
+/// safer as one controlled model reset than an in-place positional patch.
+fn is_wholesale_replacement(
+    before: &[TreeRow],
+    next: &[TreeRow],
+    prefix: usize,
+    suffix: usize,
+) -> bool {
+    if before.is_empty() || next.is_empty() || prefix > 0 || suffix > 0 {
+        return false;
+    }
+    let existing: HashSet<ProcessIdentity> = before.iter().map(|row| row.identity).collect();
+    !next.iter().any(|row| existing.contains(&row.identity))
+}
+
 #[qobject(Base = QAbstractItemModel, ConvertToCamelCase)]
 mod process_tree_model {
     use super::*;
@@ -299,6 +316,13 @@ mod process_tree_model {
                 .zip(next[prefix..].iter().rev())
                 .take_while(|(a, b)| a.identity == b.identity)
                 .count();
+            if is_wholesale_replacement(&before, next, prefix, suffix) {
+                self.begin_reset_model();
+                self.rows = Arc::clone(next);
+                self.end_reset_model();
+                self.reset_count += 1;
+                return;
+            }
             let old_end = before.len() - suffix;
             let new_end = next.len() - suffix;
             // Rows are positional: the changed middle keeps its overlapping
@@ -572,3 +596,57 @@ mod process_tree_model {
 }
 
 pub use process_tree_model::ProcessTreeModel;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use processlama_domain::ProcessRecord;
+
+    fn row(pid: i32, start_time_unix_ms: u64) -> TreeRow {
+        let record = ProcessRecord {
+            pid,
+            start_time_unix_ms,
+            ..ProcessRecord::default()
+        };
+        TreeRow {
+            identity: record.identity(),
+            record: Arc::new(record),
+            depth: 0,
+            has_children: false,
+            is_expanded: false,
+            tree_cpu: 0.0,
+            tree_gpu: 0.0,
+            tree_rss: 0,
+            tree_network_in: 0.0,
+            tree_network_out: 0.0,
+            tree_storage_read: 0.0,
+            tree_storage_write: 0.0,
+            tree_storage_available: false,
+            descendant_count: 0,
+            matches_filter: true,
+            preserves_filter_branch: false,
+            search_columns: 0,
+            change_marker: ChangeMarker::None,
+            cpu_history: Arc::from(Vec::<f32>::new()),
+        }
+    }
+
+    #[test]
+    fn wholesale_replacement_triggers_only_for_disjoint_non_empty_rows() {
+        let before = vec![row(1, 1000), row(2, 1000)];
+        let disjoint = vec![row(1, 2000), row(2, 2000)];
+        assert!(is_wholesale_replacement(&before, &disjoint, 0, 0));
+
+        // Swapped existing identities still overlap: keep incremental patching.
+        let reordered = vec![row(2, 1000), row(1, 1000)];
+        assert!(!is_wholesale_replacement(&before, &reordered, 0, 0));
+
+        // Initial load or empty filter is not a wholesale replacement.
+        assert!(!is_wholesale_replacement(&[], &before, 0, 0));
+        assert!(!is_wholesale_replacement(&before, &[], 0, 0));
+
+        // Matching prefix or suffix skips the disjointness scan.
+        assert!(!is_wholesale_replacement(&before, &disjoint, 1, 0));
+        assert!(!is_wholesale_replacement(&before, &disjoint, 0, 1));
+    }
+}

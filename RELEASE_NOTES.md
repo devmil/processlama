@@ -102,6 +102,7 @@
 
 ### Fixed
 
+- On Linux, the process tree no longer collapses to only `systemd` and `kthreadd` or loses its selection, pins and metric histories after waking from standby.
 - Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.
 - On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.
 - On Windows, the ProcessLama icon appears in the Start menu, the taskbar and the window title bar.
@@ -157,6 +158,10 @@
 
 ## [Unreleased Beta]
 
+### Fixed
+
+- On Linux, the process tree no longer collapses to only `systemd` and `kthreadd` or loses its selection, pins and metric histories after waking from standby.
+
 ## [2.0.0-beta.5] - 2026-12-10
 
 ### Added
@@ -167,6 +172,7 @@
 
 ### Fixed
 
+- On Linux, the process tree no longer collapses to only `systemd` and `kthreadd` or loses its selection, pins and metric histories after waking from standby.
 - Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.
 
 ## [2.0.0-beta.3] - 2026-12-04
