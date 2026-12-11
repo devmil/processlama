@@ -479,14 +479,27 @@ impl ProcessSession {
 
     fn apply_snapshot(&mut self, next: Arc<ProcessSnapshot>, now: u64) {
         let first = self.active_snapshot.processes.is_empty();
+        let shift = if first {
+            None
+        } else {
+            detect_uniform_start_time_shift(&self.active_snapshot.processes, &next.processes)
+        };
+        if let Some(delta) = shift {
+            self.remap_start_time_shift(delta);
+        }
         let mut markers = HashMap::new();
         let mut display: Vec<Arc<ProcessRecord>> = next.processes.clone();
         if !first {
-            let previous: HashMap<ProcessIdentity, &Arc<ProcessRecord>> = self
+            let previous: HashSet<ProcessIdentity> = self
                 .active_snapshot
                 .processes
                 .iter()
-                .map(|record| (record.identity(), record))
+                .map(|record| {
+                    let identity = record.identity();
+                    shift
+                        .and_then(|delta| shift_identity(identity, delta))
+                        .unwrap_or(identity)
+                })
                 .collect();
             let next_ids: HashSet<ProcessIdentity> = next
                 .processes
@@ -494,13 +507,16 @@ impl ProcessSession {
                 .map(|record| record.identity())
                 .collect();
             for identity in &next_ids {
-                if !previous.contains_key(identity) {
+                if !previous.contains(identity) {
                     markers.insert(*identity, ChangeMarker::Spawned);
                 }
             }
             for record in &self.active_snapshot.processes {
                 let identity = record.identity();
-                if !next_ids.contains(&identity) {
+                let mapped = shift
+                    .and_then(|delta| shift_identity(identity, delta))
+                    .unwrap_or(identity);
+                if !next_ids.contains(&mapped) {
                     markers.insert(identity, ChangeMarker::Terminated);
                     display.push(Arc::clone(record));
                 }
@@ -515,6 +531,25 @@ impl ProcessSession {
         if detail_identity != self.selected {
             self.refresh_inspector_detail();
         }
+    }
+
+    /// Remaps identity-keyed session state when every surviving process on a
+    /// host shifts by the same `start_time_unix_ms` delta (for example when a
+    /// Linux host's `/proc/stat` `btime` drifts across standby/resume or a
+    /// remote helper reconnects after a clock adjustment).
+    fn remap_start_time_shift(&mut self, delta: i128) {
+        let map = |identity: ProcessIdentity| shift_identity(identity, delta).unwrap_or(identity);
+        self.expanded = self.expanded.drain().map(map).collect();
+        let pinned: HashSet<ProcessIdentity> = self.pinned.iter().copied().map(map).collect();
+        self.pinned = Arc::new(pinned);
+        self.selected = self.selected.map(map);
+        self.focused = self.focused.map(map);
+        self.focus_stack = self.focus_stack.drain(..).map(map).collect();
+        let histories = std::mem::take(&mut self.histories);
+        self.histories = histories
+            .into_iter()
+            .map(|(identity, set)| (map(identity), set))
+            .collect();
     }
 
     // Snapshots
@@ -1743,6 +1778,66 @@ fn search_column_bits(record: &ProcessRecord, matcher: &TextMatcher, allowed: u8
     bits |= check(3, record.status.name());
     bits |= check(4, &record.uid.to_string());
     bits
+}
+
+fn shift_identity(identity: ProcessIdentity, delta: i128) -> Option<ProcessIdentity> {
+    let shifted = i128::from(identity.start_time_unix_ms).checked_add(delta)?;
+    let start_time_unix_ms = u64::try_from(shifted).ok()?;
+    Some(ProcessIdentity::new(identity.pid, start_time_unix_ms))
+}
+
+/// Detects a uniform host-wide `start_time_unix_ms` shift between consecutive
+/// snapshots (such as Linux `/proc/stat` `btime` drifting across standby or a
+/// remote helper restarting after an NTP adjustment).
+///
+/// Returns `None` if any surviving PID kept its exact `start_time_unix_ms` or
+/// if fewer than half of the matched PIDs share the same non-zero delta.
+fn detect_uniform_start_time_shift(
+    previous: &[Arc<ProcessRecord>],
+    next: &[Arc<ProcessRecord>],
+) -> Option<i128> {
+    if previous.is_empty() || next.is_empty() {
+        return None;
+    }
+    let prev_by_pid: HashMap<i32, u64> = previous
+        .iter()
+        .map(|record| (record.pid, record.start_time_unix_ms))
+        .collect();
+    let mut matched = 0usize;
+    let mut counts: HashMap<i128, usize> = HashMap::new();
+    let mut pid1_delta: Option<i128> = None;
+    for record in next {
+        let Some(&prev_start) = prev_by_pid.get(&record.pid) else {
+            continue;
+        };
+        let delta = i128::from(record.start_time_unix_ms) - i128::from(prev_start);
+        if delta == 0 {
+            return None;
+        }
+        matched += 1;
+        *counts.entry(delta).or_insert(0) += 1;
+        if record.pid == 1 {
+            pid1_delta = Some(delta);
+        }
+    }
+    let min_matches = if previous.len() == 1 && next.len() == 1 {
+        1
+    } else {
+        2
+    };
+    if matched < min_matches {
+        return None;
+    }
+    let (&delta, &count) = counts.iter().max_by_key(|(_, count)| *count)?;
+    if count * 2 < matched {
+        return None;
+    }
+    if let Some(root_delta) = pid1_delta
+        && root_delta != delta
+    {
+        return None;
+    }
+    Some(delta)
 }
 
 #[cfg(test)]

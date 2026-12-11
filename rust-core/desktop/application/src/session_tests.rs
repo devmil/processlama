@@ -448,3 +448,85 @@ fn an_unfocused_window_refreshes_detail_at_the_slow_interval() {
         Some(100 + u64::from(UNFOCUSED_REFRESH_MS))
     );
 }
+
+#[test]
+fn uniform_start_time_shift_preserves_expansion_pins_selection_and_histories() {
+    let (mut session, _) = session(HostOperatingSystem::Linux);
+    let initial = vec![
+        record(1, 0, "systemd", 1.0),
+        record(900, 1, "systemd", 2.0),
+        record(901, 900, "app", 30.0),
+        record(2, 0, "kthreadd", 0.5),
+    ];
+    session.on_sample(snapshot(initial.clone()), 0);
+    let app = id(&session, "app");
+    session.select_process(app, 10);
+    session.toggle_pin(app, 20);
+    assert_eq!(
+        names(&session),
+        vec!["systemd", "systemd", "app", "kthreadd"]
+    );
+
+    // Simulate /proc/stat btime shifting by +2000ms after standby/resume,
+    // plus one genuinely newly spawned process.
+    let mut shifted: Vec<ProcessRecord> = initial
+        .into_iter()
+        .map(|mut r| {
+            r.start_time_unix_ms += 2000;
+            r
+        })
+        .collect();
+    let mut spawned = record(902, 900, "fresh", 5.0);
+    spawned.start_time_unix_ms += 2000;
+    shifted.push(spawned);
+    session.on_sample(snapshot(shifted), 5000);
+
+    // Tree stays expanded instead of collapsing to [systemd, kthreadd].
+    assert_eq!(
+        names(&session),
+        vec!["systemd", "systemd", "app", "fresh", "kthreadd"]
+    );
+    let shifted_app = ProcessIdentity::new(app.pid, app.start_time_unix_ms + 2000);
+    assert_eq!(session.tree().selected, Some(shifted_app));
+    assert!(session.tree().pinned.contains(&shifted_app));
+    // Surviving processes are not falsely marked Spawned; only the new one is.
+    let app_row = session
+        .tree()
+        .rows
+        .iter()
+        .find(|row| row.identity == shifted_app)
+        .expect("shifted app row");
+    assert_eq!(app_row.change_marker, ChangeMarker::None);
+    assert_eq!(app_row.cpu_history.len(), 2);
+    let fresh_row = session
+        .tree()
+        .rows
+        .iter()
+        .find(|row| row.record.name == "fresh")
+        .expect("fresh row");
+    assert_eq!(fresh_row.change_marker, ChangeMarker::Spawned);
+}
+
+#[test]
+fn single_pid_reuse_does_not_trigger_uniform_start_time_shift() {
+    let (mut session, _) = session(HostOperatingSystem::Linux);
+    let initial = basic();
+    session.on_sample(snapshot(initial.clone()), 0);
+    let mut next = initial;
+    // PID 12 reused with a new start time while PID 1 and others stay unchanged.
+    next[3].start_time_unix_ms += 5000;
+    session.on_sample(snapshot(next), 1000);
+    let spawned = session
+        .tree()
+        .rows
+        .iter()
+        .filter(|row| row.record.pid == 12 && row.change_marker == ChangeMarker::Spawned)
+        .count();
+    let terminated = session
+        .tree()
+        .rows
+        .iter()
+        .filter(|row| row.record.pid == 12 && row.change_marker == ChangeMarker::Terminated)
+        .count();
+    assert_eq!((spawned, terminated), (1, 1));
+}

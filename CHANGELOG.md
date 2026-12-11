@@ -144,6 +144,7 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Fixed
 
+- Linux: the process tree stays expanded and keeps its selection, pins and metric histories after standby/resume or clock adjustments. `processtree` now caches `/proc/stat`'s `btime` per process lifetime instead of re-reading it on every poll, `ProcessSession` remaps identity-keyed state when a host-wide `start_time_unix_ms` shift occurs (such as a remote helper reconnecting after standby), and `ProcessTreeModel` falls back to a controlled model reset on wholesale disjoint row replacements. Remote helper compatibility stays at version 3.
 - History charts keep uniform bars and gaps on fractionally scaled displays (such as 1.25× and 1.5× on Wayland): `HistoryChart` now reads `Window.window.devicePixelRatio` instead of `Screen.devicePixelRatio` (which reports the integer output scale on Wayland) and snaps its bar edges to the window's physical pixel grid so sub-pixel chart offsets cannot jitter bar widths or swallow one-pixel gaps.
 - Windows: ProcessLama starts without a console window, so closing a console no longer quits it. The executable, its windows and taskbar button, the Start menu shortcut and the Apps & features entry show the ProcessLama icon: the icon is embedded as `IDI_ICON1`, the resource Qt loads for window icons, and the MSI gives its advertised shortcut and `ARPPRODUCTICON` the icon. The executable also carries version information.
 - Windows: the process tree has one root for the whole machine, named after the computer, whose tree columns show total CPU, memory, storage and network use. Windows has no init process, so System and every process whose parent had exited used to be separate roots. processtree now places them, and processes whose recorded parent PID was reused by a later process, under a synthetic machine row (PID 1). Actions on that row are refused. Remote helper compatibility stays at version 3: helpers run only on Linux and macOS hosts, where samples are unchanged.
@@ -215,6 +216,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+### Fixed
+
+- Linux: the process tree stays expanded and keeps its selection, pins and metric histories after standby/resume or clock adjustments. `processtree` now caches `/proc/stat`'s `btime` per process lifetime instead of re-reading it on every poll, `ProcessSession` remaps identity-keyed state when a host-wide `start_time_unix_ms` shift occurs (such as a remote helper reconnecting after standby), and `ProcessTreeModel` falls back to a controlled model reset on wholesale disjoint row replacements. Remote helper compatibility stays at version 3.
+
 ## [2.0.0-beta.5] - 2026-12-10
 
 ### Added
@@ -225,6 +230,7 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Fixed
 
+- Linux: the process tree stays expanded and keeps its selection, pins and metric histories after standby/resume or clock adjustments. `processtree` now caches `/proc/stat`'s `btime` per process lifetime instead of re-reading it on every poll, `ProcessSession` remaps identity-keyed state when a host-wide `start_time_unix_ms` shift occurs (such as a remote helper reconnecting after standby), and `ProcessTreeModel` falls back to a controlled model reset on wholesale disjoint row replacements. Remote helper compatibility stays at version 3.
 - History charts keep uniform bars and gaps on fractionally scaled displays (such as 1.25× and 1.5× on Wayland): `HistoryChart` now reads `Window.window.devicePixelRatio` instead of `Screen.devicePixelRatio` (which reports the integer output scale on Wayland) and snaps its bar edges to the window's physical pixel grid so sub-pixel chart offsets cannot jitter bar widths or swallow one-pixel gaps.
 
 ## [2.0.0-beta.3] - 2026-12-04
