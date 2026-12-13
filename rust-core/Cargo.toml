@@ -41,7 +41,7 @@ publish = false
 processlama_telemetry = { path = "telemetry" }
 devmil_remote = { path = "devmil-remote" }
 processlama_wire = { path = "wire" }
-processtree = { git = "https://github.com/devmil/processtree-rust.git", rev = "018824d1fbd1829c858965488c00d3fa30b46ad6" }
+processtree = { git = "https://github.com/devmil/processtree-rust.git", rev = "d0cbf6fbbba38341d7cfd7287dc89633f75528af" }
 processlama-domain = { path = "desktop/domain" }
 processlama-application = { path = "desktop/application" }
 processlama-presentation = { path = "desktop/presentation" }
