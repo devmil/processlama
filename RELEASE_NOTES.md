@@ -159,6 +159,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.7] - 2026-12-13
+
 ### Fixed
 
 - On Linux, GPU and Tree-GPU usage now work on newer Intel GPUs using the `xe` driver (such as Panther Lake) and other cycle-based DRM drivers instead of always showing 0%.

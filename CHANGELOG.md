@@ -217,6 +217,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.7] - 2026-12-13
+
 ### Fixed
 
 - Linux: GPU and Tree-GPU usage now report real percentages on GPUs using cycle-based DRM fdinfo counters (such as Intel `xe` on Panther Lake, Lunar Lake and Battlemage). `processtree` now parses `drm-cycles-<engine>`, `drm-total-cycles-<engine>` and `drm-engine-capacity-<engine>` alongside nanosecond `drm-engine-<engine>` counters while deduplicating repeated descriptors per DRM client. Remote helper compatibility stays at version 3.
@@ -717,6 +719,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.6-51...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.6-51...HEAD
-[2.0.0-beta.6]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.6-51
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.7-52...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.7-52...HEAD
+[2.0.0-beta.7]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.7-52
