@@ -102,6 +102,7 @@
 
 ### Fixed
 
+- On Linux, GPU and Tree-GPU usage now work on newer Intel GPUs using the `xe` driver (such as Panther Lake) and other cycle-based DRM drivers instead of always showing 0%.
 - On Linux, the process tree no longer collapses to only `systemd` and `kthreadd` or loses its selection, pins and metric histories after waking from standby.
 - Inspector history charts keep even gaps between bars on fractionally scaled displays (like 125% and 150% on Wayland) and while resizing the inspector.
 - On Windows, ProcessLama no longer opens a console window next to it, and closing that console no longer closes ProcessLama.
@@ -157,6 +158,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- On Linux, GPU and Tree-GPU usage now work on newer Intel GPUs using the `xe` driver (such as Panther Lake) and other cycle-based DRM drivers instead of always showing 0%.
 
 ## [2.0.0-beta.6] - 2026-12-11
 

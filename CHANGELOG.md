@@ -144,6 +144,7 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Fixed
 
+- Linux: GPU and Tree-GPU usage now report real percentages on GPUs using cycle-based DRM fdinfo counters (such as Intel `xe` on Panther Lake, Lunar Lake and Battlemage). `processtree` now parses `drm-cycles-<engine>`, `drm-total-cycles-<engine>` and `drm-engine-capacity-<engine>` alongside nanosecond `drm-engine-<engine>` counters while deduplicating repeated descriptors per DRM client. Remote helper compatibility stays at version 3.
 - Linux: the process tree stays expanded and keeps its selection, pins and metric histories after standby/resume or clock adjustments. `processtree` now caches `/proc/stat`'s `btime` per process lifetime instead of re-reading it on every poll, `ProcessSession` remaps identity-keyed state when a host-wide `start_time_unix_ms` shift occurs (such as a remote helper reconnecting after standby), and `ProcessTreeModel` falls back to a controlled model reset on wholesale disjoint row replacements. Remote helper compatibility stays at version 3.
 - History charts keep uniform bars and gaps on fractionally scaled displays (such as 1.25× and 1.5× on Wayland): `HistoryChart` now reads `Window.window.devicePixelRatio` instead of `Screen.devicePixelRatio` (which reports the integer output scale on Wayland) and snaps its bar edges to the window's physical pixel grid so sub-pixel chart offsets cannot jitter bar widths or swallow one-pixel gaps.
 - Windows: ProcessLama starts without a console window, so closing a console no longer quits it. The executable, its windows and taskbar button, the Start menu shortcut and the Apps & features entry show the ProcessLama icon: the icon is embedded as `IDI_ICON1`, the resource Qt loads for window icons, and the MSI gives its advertised shortcut and `ARPPRODUCTICON` the icon. The executable also carries version information.
@@ -215,6 +216,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   process tree instead of looking like another copy of the parent app bundle.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Linux: GPU and Tree-GPU usage now report real percentages on GPUs using cycle-based DRM fdinfo counters (such as Intel `xe` on Panther Lake, Lunar Lake and Battlemage). `processtree` now parses `drm-cycles-<engine>`, `drm-total-cycles-<engine>` and `drm-engine-capacity-<engine>` alongside nanosecond `drm-engine-<engine>` counters while deduplicating repeated descriptors per DRM client. Remote helper compatibility stays at version 3.
 
 ## [2.0.0-beta.6] - 2026-12-11
 
