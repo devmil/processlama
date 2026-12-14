@@ -102,7 +102,7 @@ MeridianSettingsDialog {
         }
         MeridianSettingsRow {
             width: parent.width
-            label: L10n.t("tree")
+            label: L10n.t("preferencesPageProcessTree")
             MeridianSwitch {
                 text: L10n.t("rememberTreeExpansion")
                 checked: dialog.settings.rememberTreeExpansion ?? false
