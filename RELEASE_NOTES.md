@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Improved the German translation across ProcessLama for more natural terminology (for example, using "Gesamt-CPU", "Gesamt-RSS", and "Gesamt" instead of "Baum-…", clearer network/storage labels, and more idiomatic remote-host and diagnostics copy).
 - ProcessLama uses much less battery while you work in another window: it refreshes every 5 seconds while unfocused and every 10 seconds while minimized, and catches up as soon as you return. Turn this off in Preferences › Process tree if you watch processes on a second screen.
 - On Linux, ProcessLama also does less work on every refresh while it is in front.
 - The inspector's history charts show a thin, even gap between bars again.
@@ -158,6 +159,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Changed
+
+- Improved the German translation across ProcessLama for more natural terminology (for example, using "Gesamt-CPU", "Gesamt-RSS", and "Gesamt" instead of "Baum-…", clearer network/storage labels, and more idiomatic remote-host and diagnostics copy).
 
 ## [2.0.0-beta.7] - 2026-12-13
 

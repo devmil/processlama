@@ -6,6 +6,7 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Changed
 
+- Improved German UI translations in `l10n/app_de.arb` and regenerated `qml/ProcessLama/L10n.qml`: replaced literal "Baum-*" metric labels with "Gesamt-*" (`Gesamt-CPU`, `Gesamt-GPU`, `Gesamt-RSS`, `Gesamt-Netz ein/aus`, `Gesamt-Lesen/Schreiben`, and `Gesamt` in the inspector scope toggle), refined awkward network, storage, subtree, diagnostics, and remote-host phrasing, and standardized German ellipsis spacing.
 - Save battery in the background: while another window has the focus, ProcessLama samples every 5 s (or at the polling interval when it is slower), and every 10 s while it is minimized or hidden; regaining the focus samples at once. Background remote tabs follow the same floor, and the Linux network service check runs every 30 s instead of 3 s. Preferences › Process tree › In the background turns this off. The inspector now fetches process detail (open files, sockets, threads, security) only while its Details, Threads or Files & Sockets page is shown, not every 2 s on Overview and Network. In our offscreen Linux measurement at the default 1 s interval, ProcessLama used about 7.5% of one core while focused, 2.4% while unfocused and 1.4% while minimized.
 - Linux samples cost about half as much: processtree now caches which process owns each socket instead of reading every process's `/proc/<pid>/fd` links on every sample (about 34 ms → 18 ms per sample with 430 processes). New listening ports still show on the next sample; a new outgoing connection's port can take up to 5 s to appear. Focused at the default 1 s interval, ProcessLama now uses about 6.4% of one core in our offscreen measurement, down from about 7.5%. The remote helper keeps compatibility version 3.
 - History chart bars are separated again by a one-pixel gap. Bars sit on a pitch of whole device pixels, so every bar and every gap has the same width at any display scale (the spare width stays empty on the left); the earlier 70% bars on fractional slots rounded into uneven gaps.
@@ -216,6 +217,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   process tree instead of looking like another copy of the parent app bundle.
 
 ## [Unreleased Beta]
+
+### Changed
+
+- Improved German UI translations in `l10n/app_de.arb` and regenerated `qml/ProcessLama/L10n.qml`: replaced literal "Baum-*" metric labels with "Gesamt-*" (`Gesamt-CPU`, `Gesamt-GPU`, `Gesamt-RSS`, `Gesamt-Netz ein/aus`, `Gesamt-Lesen/Schreiben`, and `Gesamt` in the inspector scope toggle), refined awkward network, storage, subtree, diagnostics, and remote-host phrasing, and standardized German ellipsis spacing.
 
 ## [2.0.0-beta.7] - 2026-12-13
 
