@@ -221,6 +221,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.9] - 2026-12-15
+
 ### Changed
 
 - Linux (Wayland): the window content follows interactive resizes at the display rate. On a Wayland session ProcessLama now selects Qt Quick's `basic` render loop and presents without a blocking swap (`QSurfaceFormat::setSwapInterval(0)`, set in `main` before any thread or window exists); it leaves the defaults alone when `QSG_RENDER_LOOP` is set or `QT_QPA_PLATFORM` names another platform (xcb, offscreen, minimal). The default `threaded` loop answered each resize configure about three frames late, and compositors such as Hyprland draw the border at the new size at once, so the content looked cut off or gapped. While the window is being resized (`Store.windowResizing`, until 200 ms after the last size change) the process table and the pinned strip keep their largest size inside the clipping island (`HeldExtent`), because every `TableView` size change empties its reusable-cell pool and relays out the table; the inspector's history charts keep their device-pixel snapping until the resize ends instead of re-placing 60 bars per chart on every step; and the flexible name column no longer forces a table relayout on every width change. On Hyprland (headless 1920x1200 at 1.25) the committed sizes per second went from about 18 to 59-66 (every size the compositor sent) and the median configure-to-commit time from about 51 ms to 4-5 ms; at 3840x2160 at 2, from about 18 to 47-63 and from about 53 ms to 4-8 ms. Polled updates and animations still render at most once per display frame. The `basic` loop renders on the GUI thread, so the work each poll does there now also delays animation frames: the process table reports its loaded rows (`ProcessTreeModel.setLoadedRows`) and the model limits each poll's `dataChanged` bounding boxes to them plus a margin, because Qt 6.12's `QQmlTableInstanceModel::dataChangedCallback` searches all loaded delegates for every changed cell (about 30 ms a poll when the box spanned all ~420 rows). Rows outside read their data when they load. This about halves the GUI-thread time per poll, so the longest per-poll stalls stay at the level of the old `threaded` loop's GUI thread.
@@ -735,6 +737,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.8-53...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.8-53...HEAD
-[2.0.0-beta.8]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.8-53
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.9-54...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.9-54...HEAD
+[2.0.0-beta.9]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.9-54

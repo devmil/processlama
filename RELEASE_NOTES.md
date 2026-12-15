@@ -163,6 +163,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.9] - 2026-12-15
+
 ### Changed
 
 - On Linux with Wayland (for example Omarchy or Hyprland), the window content now keeps up with the window edge while you resize instead of looking cut off or leaving a gap.
