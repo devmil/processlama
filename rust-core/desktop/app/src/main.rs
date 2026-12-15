@@ -12,7 +12,7 @@ use processlama_domain::ReleaseChannel;
 use processlama_infra_local::{
     LocalTelemetryAdapter, configure_icon_cache, local_operating_system,
 };
-use processlama_infra_platform::{LinuxNetworkService, ReleaseUpdateChecker};
+use processlama_infra_platform::{LinuxNetworkService, PortalFileChooser, ReleaseUpdateChecker};
 use processlama_infra_remote::SshConnector;
 use processlama_infra_storage::{
     FileIconCache, FileSettingsStore, FileSnapshotStore, application_support_dir,
@@ -158,6 +158,7 @@ fn main() {
         network: Arc::new(LinuxNetworkService),
         remote: Arc::new(SshConnector::new()),
         icon_cache: Arc::new(FileIconCache::open(support.join("remote-icons/v1"))),
+        file_chooser: Arc::new(PortalFileChooser),
     };
     let core = AppCore::new(ports);
 

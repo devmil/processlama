@@ -59,5 +59,5 @@ mim_publish_artifact_to_website() {
 }
 
 mim_publish_release_to_website() {
-  mim_publish_artifact_to_website "$1" macos dmg "Apple Silicon & Intel" "macOS 14.0"
+  mim_publish_artifact_to_website "$1" macos dmg "Apple Silicon & Intel" "macOS 14.4"
 }

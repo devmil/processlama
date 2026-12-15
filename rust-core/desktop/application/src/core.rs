@@ -4,6 +4,7 @@
 //! the published state and drains [`UiEvent`]s afterwards.
 
 use crate::events::{Command, CoreEvent, TabKey};
+use crate::file_picker::{FileChoice, FileChooser, FileChooserOutcome, FilePicker};
 use crate::icons::IconService;
 use crate::ports::{
     Clock, EventSink, Executor, LocalTelemetry, NetworkServiceSetup, SettingsStore, SnapshotStore,
@@ -81,6 +82,8 @@ pub enum UiEvent {
         text: String,
         toast_key: &'static str,
     },
+    /// A file picker ended; `Unavailable` asks the window for its own dialog.
+    FileChosen(FileChoice),
 }
 
 /// What changed since the shell last drained [`AppCore::take_changes`].
@@ -150,6 +153,7 @@ pub struct CorePorts {
     pub network: Arc<dyn NetworkServiceSetup>,
     pub remote: Arc<dyn RemoteConnector>,
     pub icon_cache: Arc<dyn IconCache>,
+    pub file_chooser: Arc<dyn FileChooser>,
 }
 
 pub struct AppCore {
@@ -166,6 +170,7 @@ pub struct AppCore {
     pub(crate) next_network_check: Option<u64>,
     pub(crate) window_activity: WindowActivity,
     pub(crate) inspector_detail_visible: bool,
+    file_picker: FilePicker,
     persist_at: Option<u64>,
     remote_writes_pending: usize,
     installing_update: bool,
@@ -193,6 +198,7 @@ impl AppCore {
             next_network_check: None,
             window_activity: WindowActivity::Focused,
             inspector_detail_visible: true,
+            file_picker: FilePicker::new(Arc::clone(&ports.file_chooser), Arc::clone(&ports.sink)),
             persist_at: None,
             remote_writes_pending: 0,
             ui_events: Vec::new(),
@@ -275,6 +281,12 @@ impl AppCore {
 
     pub fn network_supported(&self) -> bool {
         self.ports.network.is_supported()
+    }
+
+    /// Whether pickers go through the desktop's chooser instead of the
+    /// window's own dialogs.
+    pub fn file_chooser_supported(&self) -> bool {
+        self.file_picker.is_supported()
     }
 
     pub fn update_supported(&self) -> bool {
@@ -529,6 +541,11 @@ impl AppCore {
                 }
             },
             CoreEvent::Remote(event) => self.handle_remote_event(event),
+            CoreEvent::FileChosen { request, outcome } => {
+                if let Some(choice) = self.file_picker.finish(request, outcome) {
+                    self.file_chosen(choice);
+                }
+            }
         }
     }
 
@@ -594,6 +611,11 @@ impl AppCore {
             Command::ExportSnapshot { path, target } => self.export_snapshot(path, target),
             Command::RenameSnapshot { path, name } => self.rename_snapshot(path, name),
             Command::DeleteSnapshot(path) => self.delete_snapshot(path),
+            Command::ChooseFile(pick) => {
+                if let Some(choice) = self.file_picker.start(pick) {
+                    self.file_chosen(choice);
+                }
+            }
             Command::SetPollingInterval(value) => {
                 let value = value.clamp(MIN_POLLING_INTERVAL_MS, MAX_POLLING_INTERVAL_MS);
                 self.change_settings(true, |settings| settings.polling_interval_ms = value);
@@ -922,6 +944,13 @@ impl AppCore {
         self.spawn(move || sink.post(CoreEvent::SnapshotsListed(store.list().unwrap_or_default())));
     }
 
+    fn file_chosen(&mut self, choice: FileChoice) {
+        if choice.outcome == FileChooserOutcome::Failed {
+            self.toast("fileChooserFailed", Vec::new(), ToastTone::Error);
+        }
+        self.emit(UiEvent::FileChosen(choice));
+    }
+
     fn take_snapshot(&mut self) {
         let tab = &self.tabs[self.active];
         let snapshot = Arc::clone(tab.session.snapshot());
@@ -1224,6 +1253,7 @@ impl AppCore {
 
     /// Stops sampling and closes every remote connection.
     pub fn dispose(&mut self) {
+        self.file_picker.dispose();
         self.flush();
         for tab in &mut self.tabs {
             tab.session.dispose();

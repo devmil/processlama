@@ -4,6 +4,7 @@
 pub mod core;
 pub mod diagnostics;
 pub mod events;
+pub mod file_picker;
 pub mod history;
 pub mod icons;
 pub mod order_lock;
@@ -17,6 +18,10 @@ pub mod time;
 
 pub use crate::core::*;
 pub use events::*;
+pub use file_picker::{
+    FileChoice, FileChooser, FileChooserMode, FileChooserOutcome, FileChooserRequest, FileFilter,
+    FilePick, FilePicker, FilePurpose,
+};
 pub use ports::*;
 pub use remote::{
     ConnectionState, InstallChoice, InstallPrompt, ProbeOutcome, ProfileDraft, RemoteCommand,

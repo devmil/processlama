@@ -3,7 +3,7 @@ name = "processlama-infra-platform"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
-description = "ProcessLama platform adapters: update checks, the Linux network service, macOS Sparkle and window chrome"
+description = "ProcessLama platform adapters: update checks, the Linux network service, file choosers, macOS Sparkle and window chrome"
 build = "build.rs"
 
 [dependencies]
@@ -15,8 +15,18 @@ base64 = { workspace = true }
 ring = "0.17"
 sha2 = { workspace = true }
 
+# The XDG desktop portal's file chooser, over pure-Rust D-Bus.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "=5.19.0", default-features = false, features = ["async-io"] }
+async-io = "2"
+futures-lite = "2"
+
 [dev-dependencies]
 tempfile = "3"
+
+# A fake portal on a private peer-to-peer connection in the tests.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "=5.19.0", default-features = false, features = ["async-io", "p2p"] }
 
 [build-dependencies]
 cc = "1"

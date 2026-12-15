@@ -5,8 +5,8 @@
 //! a borrowed bridge object.
 
 use processlama_application::{
-    Command, CoreEvent, EventSink, InstallChoice, ProfileDraft, RemoteCommand, WindowActivity,
-    diagnostics,
+    Command, CoreEvent, EventSink, FilePick, FilePurpose, InstallChoice, ProfileDraft,
+    RemoteCommand, WindowActivity, diagnostics,
 };
 use processlama_domain::{
     AppearanceMode, BackgroundRefreshMode, ProcessIdentity, ProcessSignal, ReleaseChannel,
@@ -164,6 +164,11 @@ mod app_state {
         );
         #[qsignal]
         pub fn copy_to_clipboard(&mut self, text: String, toast_key: String);
+        /// A file picker ended. `outcome` is `selected` (with `path`),
+        /// `cancelled`, `failed`, or `unavailable`: the window then opens its
+        /// own dialog for `purpose`.
+        #[qsignal]
+        pub fn file_chosen(&mut self, purpose: String, outcome: String, path: String);
 
         pub fn set_inbox(&mut self, inbox: Arc<dyn EventSink>) {
             self.inbox = Some(inbox);
@@ -366,6 +371,30 @@ mod app_state {
         #[qslot]
         fn delete_snapshot(&mut self, path: String) {
             self.send(Command::DeleteSnapshot(path));
+        }
+
+        // File pickers
+
+        /// Opens the desktop's file chooser for `purpose` (`openSnapshot`,
+        /// `exportSnapshot` or `saveDiagnostics`); the result arrives as
+        /// `fileChosen`. `folder` is a `file:` URL or a path.
+        #[qslot]
+        fn choose_file(
+            &mut self,
+            purpose: String,
+            title: String,
+            suggested_name: String,
+            folder: String,
+        ) {
+            let Some(purpose) = FilePurpose::parse(&purpose) else {
+                return;
+            };
+            self.send(Command::ChooseFile(FilePick {
+                purpose,
+                title,
+                suggested_name: (!suggested_name.is_empty()).then_some(suggested_name),
+                current_folder: (!folder.is_empty()).then(|| local_path(&folder)),
+            }));
         }
 
         // Settings

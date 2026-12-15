@@ -8,7 +8,7 @@ and monitor Linux and macOS hosts through SSH. Linux supports an optional eBPF n
 
 ## Development
 
-Install stable Rust and Qt 6.11 or newer (Qt Base, Qt Declarative, Qt SVG and, on Linux,
+Install stable Rust and Qt 6.12.1 or newer (Qt Base, Qt Declarative, Qt SVG and, on Linux,
 Qt Wayland) so that `qmake6` (or `QMAKE`) is found. On Linux, install Clang and pkg-config;
 building the network service also requires libelf development headers.
 
