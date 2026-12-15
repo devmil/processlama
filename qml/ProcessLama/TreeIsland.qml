@@ -88,13 +88,19 @@ MeridianIsland {
         }
     }
 
-    // Pinned processes as chips above the table.
+    // Pinned processes as chips above the table. Its width is held while
+    // the window is being resized, so the chips are not laid out again on
+    // every step.
+    HeldExtent {
+        id: pinnedStripWidth
+        fit: island.width
+    }
     ListView {
         id: pinnedStrip
         MeridianWheelScroll { flickable: pinnedStrip }
         visible: !island.empty && island.pinned.length > 0
         y: focusBar.height
-        width: parent.width
+        width: pinnedStripWidth.value
         height: visible ? Metrics.chipHeight + 2 * Theme.space.s3 : 0
         orientation: ListView.Horizontal
         leftMargin: Theme.space.s3

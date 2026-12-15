@@ -104,6 +104,7 @@ fn startup_snapshot() -> Option<String> {
 #[cfg(target_os = "linux")]
 unsafe extern "C" {
     fn processlama_set_desktop_file_name(name: *const std::ffi::c_char);
+    fn processlama_present_without_swap_wait();
 }
 
 /// The Wayland app id and X11 class, matching the desktop entry.
@@ -116,7 +117,52 @@ fn set_desktop_file_name() {
     }
 }
 
+/// Whether Qt Quick should use the `basic` render loop without a blocking swap:
+/// only on a Wayland session whose Qt platform is Wayland (unset or `wayland*`
+/// first in `QT_QPA_PLATFORM`), and only when the user did not choose a render
+/// loop with `QSG_RENDER_LOOP`.
+#[cfg(any(target_os = "linux", test))]
+fn wants_wayland_basic_render_loop(
+    wayland_display: Option<&std::ffi::OsStr>,
+    qpa_platform: Option<&std::ffi::OsStr>,
+    render_loop: Option<&std::ffi::OsStr>,
+) -> bool {
+    let set = |value: Option<&std::ffi::OsStr>| value.is_some_and(|value| !value.is_empty());
+    let wayland_platform = match qpa_platform.filter(|value| !value.is_empty()) {
+        None => true,
+        Some(value) => value
+            .to_string_lossy()
+            .split(';')
+            .next()
+            .is_some_and(|first| first.trim().starts_with("wayland")),
+    };
+    set(wayland_display) && wayland_platform && !set(render_loop)
+}
+
+/// On Wayland, Qt Quick's default `threaded` render loop answers each
+/// interactive-resize configure about three display frames late (about 25 new
+/// sizes a second), and compositors such as Hyprland draw the border at the new
+/// size at once, so the content looks cut off or gapped while resizing. The
+/// `basic` loop renders on the GUI thread and commits each new size in the same
+/// event, and presenting without a blocking swap shows it without waiting a
+/// vsync. Must run first in `main`, before any thread or window exists.
+#[cfg(target_os = "linux")]
+fn prefer_wayland_basic_render_loop() {
+    if wants_wayland_basic_render_loop(
+        std::env::var_os("WAYLAND_DISPLAY").as_deref(),
+        std::env::var_os("QT_QPA_PLATFORM").as_deref(),
+        std::env::var_os("QSG_RENDER_LOOP").as_deref(),
+    ) {
+        // SAFETY: runs first in main, before any thread exists.
+        unsafe { std::env::set_var("QSG_RENDER_LOOP", "basic") };
+        // SAFETY: sets Qt's default surface format before any window exists.
+        unsafe { processlama_present_without_swap_wait() };
+    }
+}
+
 fn main() {
+    #[cfg(target_os = "linux")]
+    prefer_wayland_basic_render_loop();
     diagnostics::info("process_start");
     set_desktop_file_name();
     let mut application = QApp::new();
@@ -236,5 +282,40 @@ fn main() {
     drop(hooks);
     if exit_code != 0 {
         std::process::exit(exit_code);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wants_wayland_basic_render_loop;
+    use std::ffi::OsStr;
+
+    fn wants(display: Option<&str>, platform: Option<&str>, render_loop: Option<&str>) -> bool {
+        wants_wayland_basic_render_loop(
+            display.map(OsStr::new),
+            platform.map(OsStr::new),
+            render_loop.map(OsStr::new),
+        )
+    }
+
+    #[test]
+    fn wayland_sessions_use_the_basic_loop() {
+        assert!(wants(Some("wayland-1"), None, None));
+        assert!(wants(Some("wayland-1"), Some(""), Some("")));
+        assert!(wants(Some("wayland-1"), Some("wayland"), None));
+        assert!(wants(Some("wayland-1"), Some("wayland-egl"), None));
+        assert!(wants(Some("wayland-1"), Some("wayland;xcb"), None));
+    }
+
+    #[test]
+    fn other_platforms_and_user_choices_are_left_alone() {
+        assert!(!wants(None, None, None));
+        assert!(!wants(Some(""), None, None));
+        assert!(!wants(Some("wayland-1"), Some("xcb"), None));
+        assert!(!wants(Some("wayland-1"), Some("xcb;wayland"), None));
+        assert!(!wants(Some("wayland-1"), Some("offscreen"), None));
+        assert!(!wants(Some("wayland-1"), Some("minimal"), None));
+        assert!(!wants(Some("wayland-1"), None, Some("threaded")));
+        assert!(!wants(Some("wayland-1"), None, Some("basic")));
     }
 }

@@ -14,7 +14,6 @@ Window {
     required property string licensePackages
 
     readonly property var settings: app.settings ?? ({})
-    property bool windowResizing: false
 
     width: 1180
     height: 760
@@ -130,14 +129,15 @@ Window {
     onWindowActivityChanged: if (Store.app) app.setWindowActivity(windowActivity)
     onInspectorDetailVisibleChanged: if (Store.app) app.setInspectorDetailVisible(inspectorDetailVisible)
 
-    // Resizing pauses sampling; the last resize event resumes it.
+    // Resizing pauses sampling and holds the process table's size
+    // (Store.windowResizing); the last resize event resumes both.
     onWidthChanged: _resized()
     onHeightChanged: _resized()
     function _resized() {
         if (!Store.app)
             return
-        if (!windowResizing) {
-            windowResizing = true
+        if (!Store.windowResizing) {
+            Store.windowResizing = true
             app.setWindowResizing(true)
         }
         resizeEnd.restart()
@@ -146,7 +146,7 @@ Window {
         id: resizeEnd
         interval: 200
         onTriggered: {
-            appWindow.windowResizing = false
+            Store.windowResizing = false
             appWindow.app.setWindowResizing(false)
             appWindow.app.refresh()
         }

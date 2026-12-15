@@ -136,7 +136,7 @@ Rectangle {
                         return windowDpr
                     return Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
                 }
-                readonly property real sceneX: {
+                readonly property real liveSceneX: {
                     void x
                     void width
                     void root.x
@@ -144,6 +144,16 @@ Rectangle {
                     void (Window.window ? Window.window.width : 0)
                     void dpr
                     return Window.window ? mapToItem(null, 0, 0).x : 0
+                }
+                // While the window is being resized the bars keep their
+                // snapping and move with the pane; they snap again when the
+                // resize ends. Snapping on every step re-placed every bar of
+                // every chart for each new window width.
+                property real sceneX: 0
+                Binding on sceneX {
+                    when: !Store.windowResizing
+                    value: chart.liveSceneX
+                    restoreMode: Binding.RestoreNone
                 }
                 readonly property int leftPx: Math.ceil(sceneX * dpr - 1e-6)
                 readonly property int rightPx: Math.floor((sceneX + width) * dpr + 1e-6)
@@ -183,9 +193,9 @@ Rectangle {
                         readonly property real lower: present && root.diverging ? root.sampleAt(root.lowerSamples, sample) : NaN
                         readonly property real upperHeight: isFinite(upper) ? chart.span * Math.max(0, Math.min(1, upper / chart.effectiveMax)) : 0
                         readonly property real lowerHeight: isFinite(lower) ? chart.span * Math.max(0, Math.min(1, lower / chart.effectiveMax)) : 0
+                        x: x0
                         Rectangle {
                             visible: bar.upperHeight > 0
-                            x: bar.x0
                             y: chart.zeroY - bar.upperHeight
                             width: chart.barWidth
                             height: bar.upperHeight
@@ -195,7 +205,6 @@ Rectangle {
                         }
                         Rectangle {
                             visible: root.diverging && bar.lowerHeight > 0
-                            x: bar.x0
                             y: chart.zeroY
                             width: chart.barWidth
                             height: bar.lowerHeight

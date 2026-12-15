@@ -4,6 +4,7 @@
 
 ### Changed
 
+- On Linux with Wayland (for example Omarchy or Hyprland), the window content now keeps up with the window edge while you resize instead of looking cut off or leaving a gap.
 - ProcessLama now uses Qt 6.12.1 LTS. On macOS it requires macOS 14.4 or later.
 - On Linux, opening and exporting snapshots and saving diagnostics now use your desktop's own file chooser instead of a generic Qt one.
 - Improved the German translation across ProcessLama for more natural terminology (for example, using "Gesamt-CPU", "Gesamt-RSS", and "Gesamt" instead of "Baum-…", clearer network/storage labels, and more idiomatic remote-host and diagnostics copy).
@@ -161,6 +162,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Changed
+
+- On Linux with Wayland (for example Omarchy or Hyprland), the window content now keeps up with the window edge while you resize instead of looking cut off or leaving a gap.
 
 ## [2.0.0-beta.8] - 2026-12-15
 
