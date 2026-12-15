@@ -1,6 +1,7 @@
 //! Events the core handles on the GUI thread: worker results, timer ticks and
 //! commands from the window.
 
+use crate::file_picker::{FileChooserOutcome, FilePick};
 use crate::ports::{NetworkSetupFailure, SourceId, UpdateCheck};
 use crate::remote::RemoteEvent;
 use processlama_domain::{
@@ -67,6 +68,11 @@ pub enum CoreEvent {
     NetworkAvailability(bool),
     NetworkInstalled(Result<(), NetworkSetupFailure>),
     Remote(RemoteEvent),
+    /// A file chooser request ended.
+    FileChosen {
+        request: u64,
+        outcome: FileChooserOutcome,
+    },
     /// The timer thread reached the core's next deadline.
     Tick,
     Command(Command),
@@ -122,6 +128,8 @@ pub enum Command {
         name: String,
     },
     DeleteSnapshot(String),
+    /// Opens the desktop's file chooser.
+    ChooseFile(FilePick),
     // Settings
     SetPollingInterval(u32),
     SetRememberTreeExpansion(bool),

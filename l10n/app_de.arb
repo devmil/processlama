@@ -435,6 +435,7 @@
   "diagnosticsShare": "Teilen…",
   "diagnosticsFailed": "Diagnose konnte nicht exportiert werden. Wähle ein anderes Ziel.",
   "diagnosticsSaved": "Diagnose gespeichert.",
+  "fileChooserFailed": "Die Dateiauswahl konnte nicht geöffnet werden.",
 
   "inspectorDetailsPending": "Details erscheinen nach der nächsten Aktualisierung.",
   "updateInstallBody": "Installiert ist {installedVersion} (Build {installedBuild}). ProcessLama kann Build {availableBuild} laden und dieses AppImage ersetzen.",

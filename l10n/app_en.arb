@@ -1687,6 +1687,10 @@
   "@diagnosticsSaved": {
     "description": "User-controlled diagnostic capture and export: diagnosticsSaved"
   },
+  "fileChooserFailed": "The file chooser could not be opened.",
+  "@fileChooserFailed": {
+    "description": "Toast when the desktop's file chooser reports a failure while opening or saving a file."
+  },
 
   "inspectorDetailsPending": "Inspector details will appear after the next refresh.",
   "@inspectorDetailsPending": {

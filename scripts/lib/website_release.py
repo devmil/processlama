@@ -43,7 +43,7 @@ def artifacts(item: dict) -> list[dict]:
             "platform": "macos",
             "format": "dmg",
             "architectures": item.get("architectures", "Apple Silicon & Intel"),
-            "minimumSystem": f"macOS {item.get('minMacOS', '14.0')}",
+            "minimumSystem": f"macOS {item.get('minMacOS', '14.4')}",
         })
     return result
 

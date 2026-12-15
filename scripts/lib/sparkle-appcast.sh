@@ -74,7 +74,7 @@ for item in items:
         ET.SubElement(node, f"{{{ns}}}releaseNotesLink").text = urljoin(url_prefix, Path(notes_path).name)
     ET.SubElement(node, f"{{{ns}}}version").text = build
     ET.SubElement(node, f"{{{ns}}}shortVersionString").text = version
-    minimum_system = str(dmg_artifact.get("minimumSystem") or item.get("minMacOS", "14.0"))
+    minimum_system = str(dmg_artifact.get("minimumSystem") or item.get("minMacOS", "14.4"))
     ET.SubElement(node, f"{{{ns}}}minimumSystemVersion").text = minimum_system.removeprefix("macOS ")
     if item.get("channel") == "beta":
         ET.SubElement(node, f"{{{ns}}}channel").text = "beta"

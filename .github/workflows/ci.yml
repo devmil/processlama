@@ -9,7 +9,7 @@ on:
 
 env:
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-  QT_VERSION: "6.11.2"
+  QT_VERSION: "6.12.1"
 
 permissions:
   contents: read
@@ -350,7 +350,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # aqtinstall cannot read Qt 6.11's per-architecture Windows repository.
+      # aqtinstall cannot read the per-architecture Windows repository of Qt 6.11 and later.
       - name: Install Qt
         shell: pwsh
         run: python scripts/install-qt-windows.py --version $env:QT_VERSION --output "$env:RUNNER_TEMP/Qt"

@@ -24,6 +24,53 @@ Item {
 
     onOpenDialogsChanged: if (app) app.setModalOverlayOpen(openDialogs > 0)
 
+    // File pickers: the desktop's own chooser through the core where the
+    // platform has one (the XDG portal on Linux), Qt's native dialogs
+    // elsewhere. Qt's dialog also opens when no portal answers.
+
+    readonly property bool desktopFileChooser: app?.platform?.desktopFileChooser === true
+    readonly property url documentsFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+
+    function chooseFile(purpose, title, suggestedName) {
+        if (desktopFileChooser)
+            app.chooseFile(purpose, title, suggestedName, documentsFolder.toString())
+        else
+            fileChosen(purpose, "unavailable", "")
+    }
+
+    /// One picker's result, from the core or from a fallback dialog.
+    function fileChosen(purpose, outcome, path) {
+        if (outcome === "unavailable") {
+            const fallback = {openSnapshot: openDialog, exportSnapshot: exportDialog,
+                              saveDiagnostics: diagnosticsDialog}[purpose]
+            if (fallback) {
+                if (fallback.fileMode === FileDialog.SaveFile)
+                    fallback.selectedFile = fallback.currentFolder + "/" + fallback.suggestedName
+                fallback.open()
+            }
+            return
+        }
+        const selected = outcome === "selected" && path.length > 0
+        switch (purpose) {
+        case "openSnapshot":
+            if (selected)
+                app.openSnapshot(path)
+            break
+        case "exportSnapshot":
+            if (selected && _exporting)
+                app.exportSnapshot(_exporting.path, path)
+            _exporting = null
+            break
+        case "saveDiagnostics":
+            if (selected) {
+                const ok = app.writeTextFile(path, diagnosticsDialog.text)
+                if (diagnosticsDialog.onDone)
+                    diagnosticsDialog.onDone(ok)
+            }
+            break
+        }
+    }
+
 
     // Toasts and the clipboard
 
@@ -109,14 +156,14 @@ Item {
 
     function takeSnapshot() { app.takeSnapshot() }
     function loadSnapshot(path) { app.openSnapshot(path) }
-    function openSnapshot() { openDialog.open() }
+    function openSnapshot() { chooseFile("openSnapshot", L10n.t("openSnapshot"), "") }
     function deleteSnapshot(entry) { app.deleteSnapshot(entry.path) }
 
     property var _exporting: null
     function exportSnapshot(entry) {
         _exporting = entry
-        exportDialog.selectedFile = exportDialog.currentFolder + "/" + snapshotExportFileName(entry)
-        exportDialog.open()
+        exportDialog.suggestedName = snapshotExportFileName(entry)
+        chooseFile("exportSnapshot", L10n.t("exportSnapshot"), exportDialog.suggestedName)
     }
 
     function renameSnapshot(entry) {
@@ -134,28 +181,26 @@ Item {
         return (base.length > 0 ? base : "snapshot-" + entry.generatedAt) + ".processlama-snapshot.json"
     }
 
+    // Qt's dialogs: native on macOS and Windows; on Linux only without a portal.
     FileDialog {
         id: openDialog
         title: L10n.t("openSnapshot")
         fileMode: FileDialog.OpenFile
         nameFilters: ["JSON (*.json)"]
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: dialogs.app.openSnapshot(dialogs.app.localFile(selectedFile.toString()))
+        currentFolder: dialogs.documentsFolder
+        onAccepted: dialogs.fileChosen("openSnapshot", "selected", dialogs.app.localFile(selectedFile.toString()))
     }
 
     FileDialog {
         id: exportDialog
+        property string suggestedName
         title: L10n.t("exportSnapshot")
         fileMode: FileDialog.SaveFile
         nameFilters: ["JSON (*.json)"]
         defaultSuffix: "json"
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-            if (dialogs._exporting)
-                dialogs.app.exportSnapshot(dialogs._exporting.path, dialogs.app.localFile(selectedFile.toString()))
-            dialogs._exporting = null
-        }
-        onRejected: dialogs._exporting = null
+        currentFolder: dialogs.documentsFolder
+        onAccepted: dialogs.fileChosen("exportSnapshot", "selected", dialogs.app.localFile(selectedFile.toString()))
+        onRejected: dialogs.fileChosen("exportSnapshot", "cancelled", "")
     }
 
     MeridianDialog {
@@ -427,23 +472,19 @@ Item {
     function saveDiagnostics(text, onDone) {
         diagnosticsDialog.text = text
         diagnosticsDialog.onDone = onDone
-        diagnosticsDialog.selectedFile = diagnosticsDialog.currentFolder + "/processlama-diagnostics.txt"
-        diagnosticsDialog.open()
+        chooseFile("saveDiagnostics", L10n.t("diagnosticsSave"), diagnosticsDialog.suggestedName)
     }
 
     FileDialog {
         id: diagnosticsDialog
         property string text
         property var onDone: null
+        readonly property string suggestedName: "processlama-diagnostics.txt"
         title: L10n.t("diagnosticsSave")
         fileMode: FileDialog.SaveFile
         nameFilters: ["Text (*.txt)"]
         defaultSuffix: "txt"
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-            const ok = dialogs.app.writeTextFile(selectedFile.toString(), text)
-            if (onDone)
-                onDone(ok)
-        }
+        currentFolder: dialogs.documentsFolder
+        onAccepted: dialogs.fileChosen("saveDiagnostics", "selected", dialogs.app.localFile(selectedFile.toString()))
     }
 }

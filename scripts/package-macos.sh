@@ -27,7 +27,7 @@ MACDEPLOYQT="${MACDEPLOYQT:-$(command -v "$qt_bins/macdeployqt" || command -v ma
 [[ -n "$MACDEPLOYQT" ]] || { echo "package-macos.sh: macdeployqt not found" >&2; exit 1; }
 channel="${MIM_RELEASE_CHANNEL:-stable}"
 [[ -z "${MIM_RELEASE_CHANNEL:-}" && "$MIM_MARKETING_VERSION" =~ -(beta|rc)\. ]] && channel=beta
-minimum_system="${MACOSX_DEPLOYMENT_TARGET:-13.0}"
+minimum_system="${MACOSX_DEPLOYMENT_TARGET:-14.4}"
 export MACOSX_DEPLOYMENT_TARGET="$minimum_system"
 
 binary=rust-core/target/release/processlama

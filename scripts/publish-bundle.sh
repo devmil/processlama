@@ -107,7 +107,7 @@ else
     sparkle_signature="$("$sign_update" -p "$versioned_dmg")"
   fi
   mim_publish_artifact_to_website "$versioned_dmg" macos dmg \
-    "Apple Silicon & Intel" "macOS 14.0" "" "$sparkle_signature"
+    "Apple Silicon & Intel" "macOS 14.4" "" "$sparkle_signature"
   mim_generate_sparkle_appcast $((1 - MIM_ALLOW_UNSIGNED_APPCAST))
   committed_paths+=("website/download/$published_name")
 fi

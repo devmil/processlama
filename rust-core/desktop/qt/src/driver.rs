@@ -5,7 +5,8 @@ use crate::app_state::AppState;
 use crate::plumbing::{Inbox, SystemClock, TimerThread};
 use crate::tree_model::{ProcessTreeModel, icon_url};
 use processlama_application::{
-    AppCore, CoreChanges, InspectorView, SourcePhase, ToastTone, TreeView, UiEvent, diagnostics,
+    AppCore, CoreChanges, FileChooserOutcome, InspectorView, SourcePhase, ToastTone, TreeView,
+    UiEvent, diagnostics,
 };
 use processlama_domain::{
     DetailSection, HostOperatingSystem, NetworkRateSource, NetworkUnavailableReason, ProcessPorts,
@@ -139,6 +140,7 @@ impl Driver {
             let mut platform = self.platform.clone();
             platform["updateSupported"] = json!(self.core.update_supported());
             platform["networkSupported"] = json!(self.core.network_supported());
+            platform["desktopFileChooser"] = json!(self.core.file_chooser_supported());
             if state.platform != platform
                 || state.network_available != self.core.network_available()
             {
@@ -283,6 +285,15 @@ impl Driver {
                     platform,
                     compatibility,
                 ),
+                UiEvent::FileChosen(choice) => {
+                    let (outcome, path) = match choice.outcome {
+                        FileChooserOutcome::Selected(path) => ("selected", path),
+                        FileChooserOutcome::Cancelled => ("cancelled", String::new()),
+                        FileChooserOutcome::Unavailable => ("unavailable", String::new()),
+                        FileChooserOutcome::Failed => ("failed", String::new()),
+                    };
+                    state.file_chosen(choice.purpose.name().into(), outcome.into(), path);
+                }
                 UiEvent::CopyToClipboard { text, toast_key } => {
                     state.copy_to_clipboard(text, toast_key.to_owned())
                 }

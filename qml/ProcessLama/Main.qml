@@ -223,6 +223,9 @@ Window {
         function onCopyToClipboard(text, toastKey) {
             actions.copy(text, toastKey)
         }
+        function onFileChosen(purpose, outcome, path) {
+            actions.fileChosen(purpose, outcome, path)
+        }
     }
 
     function showToast(message, tone) {
