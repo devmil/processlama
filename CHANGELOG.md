@@ -220,6 +220,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.8] - 2026-12-15
+
 ### Changed
 
 - Build with Qt 6.12.1 LTS (from 6.11.2) on Linux, macOS and Windows. Qt 6.12.1 requires macOS 14.4, so the app's `LSMinimumSystemVersion`, `MACOSX_DEPLOYMENT_TARGET`, the Sparkle appcast `minimumSystemVersion` and the release metadata now say macOS 14.4 (the macOS remote helpers keep macOS 13). Linux keeps its glibc 2.35 floor; Qt 6.12 is the last Qt release for Windows 10.
@@ -728,6 +730,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.7-52...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.7-52...HEAD
-[2.0.0-beta.7]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.7-52
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.8-53...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.8-53...HEAD
+[2.0.0-beta.8]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.8-53

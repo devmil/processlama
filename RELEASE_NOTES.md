@@ -162,6 +162,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.8] - 2026-12-15
+
 ### Changed
 
 - ProcessLama now uses Qt 6.12.1 LTS. On macOS it requires macOS 14.4 or later.
