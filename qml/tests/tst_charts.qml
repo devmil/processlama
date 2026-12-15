@@ -65,6 +65,22 @@ Item {
             chart.x = 0
         }
 
+        function test_bars_keep_their_snapping_while_the_window_resizes() {
+            const bars = findChild(chart, "bars")
+            const plot = bars.parent
+            const snapped = plot.sceneX
+            const x0 = bars.itemAt(10).x0
+            Store.windowResizing = true
+            chart.x = 1.3
+            compare(plot.sceneX, snapped)
+            compare(bars.itemAt(10).x0, x0)
+            Store.windowResizing = false
+            fuzzyCompare(plot.sceneX, plot.liveSceneX, 1e-9)
+            verify(plot.sceneX !== snapped)
+            chart.x = 0
+            fuzzyCompare(plot.sceneX, snapped, 1e-9)
+        }
+
         function test_diverging_labels_rates() {
             chart.diverging = true
             chart.samples = [1024]

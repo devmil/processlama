@@ -10,6 +10,7 @@ DiagnosticsSettings 1.0 DiagnosticsSettings.qml
 ExplorerScreen 1.0 ExplorerScreen.qml
 ExplorerStatusBar 1.0 ExplorerStatusBar.qml
 FilterField 1.0 FilterField.qml
+HeldExtent 1.0 HeldExtent.qml
 HelperInstallDialog 1.0 HelperInstallDialog.qml
 HistoryChart 1.0 HistoryChart.qml
 Inspector 1.0 Inspector.qml

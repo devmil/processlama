@@ -45,16 +45,18 @@ FocusScope {
     property bool overlayVisible: false
     property bool revealing: false
 
+    // The flexible name column fills a narrow viewport up to 440 until the
+    // user drags it. A number only notifies when it changes, so a window
+    // resize outside 360-440 does not rebuild the widths and relayout.
+    readonly property real flexibleNameWidth: Math.min(Math.max(360, table.width), 440)
     readonly property var columnWidths: {
         const stored = settings.columnWidths ?? {}
         const clamp = (id, value) => id === "name" ? Math.max(180, Math.min(960, value)) : Math.max(52, Math.min(360, value))
-        // The flexible name column fills a narrow viewport up to 440 until
-        // the user drags it.
         return columnIds.map(id => {
             if (stored[id] !== undefined)
                 return clamp(id, stored[id])
             if (id === "name")
-                return Math.min(Math.max(360, table.width), 440)
+                return flexibleNameWidth
             return Labels.columnWidths[id]
         })
     }
@@ -96,6 +98,12 @@ FocusScope {
         const row = Math.floor(local.y / rowHeight)
         return row >= 0 && row < table.rows ? row : -1
     }
+
+    function reportLoadedRows() {
+        if (model)
+            model.setLoadedRows(table.topRow, table.bottomRow)
+    }
+    onModelChanged: reportLoadedRows()
 
     function selectRow(row) {
         const cell = nameCell(row)
@@ -451,12 +459,25 @@ FocusScope {
 
     // The rows
 
+    // The table's size in the island, held while the window is being
+    // resized: every TableView size change empties its pool of reusable
+    // cells and relays out the table, so following each resize step
+    // destroyed and recreated rows of cells.
+    HeldExtent {
+        id: tableWidth
+        fit: root.width - 2 * Theme.space.s3
+    }
+    HeldExtent {
+        id: tableHeight
+        fit: root.height - headerBar.y - headerBar.height - Theme.space.s3
+    }
+
     TableView {
         id: table
         x: Theme.space.s3
         y: headerBar.y + headerBar.height
-        width: parent.width - 2 * Theme.space.s3
-        height: parent.height - y - Theme.space.s3
+        width: tableWidth.value
+        height: tableHeight.value
         model: root.model
         clip: true
         focus: true
@@ -473,7 +494,13 @@ FocusScope {
         MeridianWheelScroll { flickable: table; lineHeight: root.rowHeight }
 
         // The tree takes keyboard focus when the window opens.
-        Component.onCompleted: forceActiveFocus()
+        Component.onCompleted: {
+            forceActiveFocus()
+            root.reportLoadedRows()
+        }
+        // The model signals value changes only for the rows loaded here.
+        onTopRowChanged: root.reportLoadedRows()
+        onBottomRowChanged: root.reportLoadedRows()
         onContentYChanged: if (!root.revealing) root.app.markTreeInteraction()
         onContentXChanged: if (!root.revealing) root.app.markTreeInteraction()
 

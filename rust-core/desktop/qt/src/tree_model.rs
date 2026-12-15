@@ -67,9 +67,31 @@ impl Bounds {
         });
     }
 
-    fn range(&self) -> Option<(usize, usize, usize, usize)> {
-        self.0
+    /// The bounding box limited to the rows `window` covers, or None when
+    /// none of its rows are there.
+    fn clipped(&self, window: Option<(usize, usize)>) -> Option<(usize, usize, usize, usize)> {
+        let (top, bottom, left, right) = self.0?;
+        let Some((first, last)) = window else {
+            return self.0;
+        };
+        let (top, bottom) = (top.max(first), bottom.min(last));
+        (top <= bottom).then_some((top, bottom, left, right))
     }
+}
+
+/// Rows around the view's loaded rows that value changes still reach, for
+/// rows the view loads while a publication is being applied.
+const LOADED_ROWS_MARGIN: usize = 16;
+
+/// The rows whose value changes the view needs: its loaded rows, widened by
+/// the margin and by the rows a publication inserts or removes, since loaded
+/// delegates keep their indices until the view lays out again.
+fn change_window(loaded: Option<(usize, usize)>, length_change: usize) -> Option<(usize, usize)> {
+    let (top, bottom) = loaded?;
+    Some((
+        top.saturating_sub(LOADED_ROWS_MARGIN + length_change),
+        bottom.saturating_add(LOADED_ROWS_MARGIN + length_change),
+    ))
 }
 
 /// Whether `next` shares no process identities with `before` when neither
@@ -160,6 +182,8 @@ mod process_tree_model {
         cpu_scale_max: f64,
         reset_count: i32,
         source_key: String,
+        /// The first and last row the view has loaded, as it last reported.
+        loaded_rows: Option<(usize, usize)>,
     }
 
     impl Default for ProcessTreeModel {
@@ -180,6 +204,7 @@ mod process_tree_model {
                 cpu_scale_max: 1.0,
                 reset_count: 0,
                 source_key: String::new(),
+                loaded_rows: None,
             }
         }
     }
@@ -223,6 +248,18 @@ mod process_tree_model {
                 .iter()
                 .position(|row| row.identity.key() == key)
                 .map_or(-1, |index| index as i32)
+        }
+
+        /// The view's loaded rows. Value changes are signalled only for
+        /// these (and a margin): Qt's table instance model looks up the
+        /// delegate of every changed cell among all loaded delegates, so a
+        /// change spanning the whole tree cost tens of milliseconds a poll
+        /// on the GUI thread. Rows outside read their data when they load.
+        /// A negative row clears the limit.
+        #[qslot]
+        fn set_loaded_rows(&mut self, top: i32, bottom: i32) {
+            self.loaded_rows =
+                (top >= 0 && bottom >= top).then_some((top as usize, bottom as usize));
         }
 
         pub fn set_icon_cache(&mut self, cache: Arc<dyn IconCache>) {
@@ -389,14 +426,16 @@ mod process_tree_model {
                 let new_index = new_end + offset;
                 compare(old, &next[new_index], new_index, self);
             }
-            // One signal per kind over its bounding box: the view walks every
-            // loaded delegate per signal and every named role per delegate.
-            if let Some((top, bottom, first, last)) = full.range() {
+            // One signal per kind over its bounding box, limited to the rows
+            // the view has loaded: the view looks up every changed cell
+            // among its loaded delegates and notifies every named role.
+            let window = change_window(self.loaded_rows, new_end.abs_diff(old_end));
+            if let Some((top, bottom, first, last)) = full.clipped(window) {
                 let top_left = self.create_index(top as i32, first as i32, 0);
                 let bottom_right = self.create_index(bottom as i32, last as i32, 0);
                 self.data_changed(&top_left, &bottom_right);
             }
-            if let Some((top, bottom, first, last)) = values.range() {
+            if let Some((top, bottom, first, last)) = values.clipped(window) {
                 let top_left = self.create_index(top as i32, first as i32, 0);
                 let bottom_right = self.create_index(bottom as i32, last as i32, 0);
                 let roles: &[i32] = if self.matcher.is_some() {
@@ -629,6 +668,27 @@ mod tests {
             change_marker: ChangeMarker::None,
             cpu_history: Arc::from(Vec::<f32>::new()),
         }
+    }
+
+    #[test]
+    fn value_changes_are_limited_to_the_loaded_rows() {
+        let mut bounds = Bounds::default();
+        bounds.add(3, 1, 2);
+        bounds.add(400, 0, 4);
+        // Unknown view: the whole bounding box.
+        assert_eq!(bounds.clipped(None), Some((3, 400, 0, 4)));
+        // Loaded rows 100..=140 with the margin.
+        let window = change_window(Some((100, 140)), 0);
+        assert_eq!(window, Some((84, 156)));
+        assert_eq!(bounds.clipped(window), Some((84, 156, 0, 4)));
+        // Inserted or removed rows widen the window.
+        assert_eq!(change_window(Some((100, 140)), 10), Some((74, 166)));
+        assert_eq!(change_window(Some((5, 10)), 0), Some((0, 26)));
+        // Changes entirely outside the loaded rows signal nothing.
+        let mut above = Bounds::default();
+        above.add(10, 0, 3);
+        assert_eq!(above.clipped(Some((84, 156))), None);
+        assert_eq!(Bounds::default().clipped(Some((0, 10))), None);
     }
 
     #[test]

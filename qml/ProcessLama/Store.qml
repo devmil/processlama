@@ -10,6 +10,10 @@ QtObject {
     property var tree: null
     /// The window's dialog and toast orchestration (Actions.qml).
     property var actions: null
+    /// Whether the window is being resized: set by Main from the first size
+    /// change until 200 ms after the last. Views that are costly to resize
+    /// (the process table) keep their size meanwhile.
+    property bool windowResizing: false
     /// Whether the inspector island is expanded; collapsed, it is a summary
     /// strip. Persisted in the settings.
     readonly property bool inspectorOpen: !(settings.inspectorCollapsed ?? false)
