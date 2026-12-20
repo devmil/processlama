@@ -89,6 +89,31 @@ class ArchitectureCheckTest(unittest.TestCase):
         }
         self.assertEqual(run(self.fixture(files)).returncode, 0)
 
+    def test_workspace_alias_in_target_build_dependencies_is_rejected(self):
+        self.assert_rejected(
+            {
+                "rust-core/Cargo.toml": '[workspace.dependencies]\nbackend = { package = "processlama-infra-local", version = "1" }\n',
+                "rust-core/desktop/qt/Cargo.toml": '[target."cfg(unix)".build-dependencies]\nbackend.workspace = true\n',
+            },
+            "qt must not depend on processlama_infra_local",
+        )
+
+    def test_transport_is_restricted_to_the_remote_adapter_and_app(self):
+        self.assert_rejected(
+            {"rust-core/desktop/domain/Cargo.toml": "[dependencies]\ndevmil_remote = {}\n"},
+            "domain must not depend on devmil_remote",
+        )
+        self.assert_rejected(
+            {"rust-core/desktop/application/src/lib.rs": "use devmil_remote::Client;"},
+            "application must not use devmil_remote",
+        )
+
+    def test_transport_manifest_cannot_depend_on_product(self):
+        self.assert_rejected(
+            {"rust-core/devmil-remote/Cargo.toml": '[dependencies.product]\npackage = "processlama-wire"\n'},
+            "devmil_remote must not depend on processlama_wire",
+        )
+
     def test_unknown_layer_is_rejected(self):
         self.assert_rejected(
             {"rust-core/desktop/misc/Cargo.toml": "[dependencies]\n", "rust-core/desktop/misc/src/lib.rs": ""},
