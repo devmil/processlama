@@ -16,10 +16,10 @@ use crate::session::{
     Cadence, DEFAULT_BACKGROUND_REFRESH_MS, ProcessSession, SourceState, WindowActivity,
 };
 use processlama_domain::{
-    AppSettings, CURRENT_SCHEMA_VERSION, HostCapabilities, HostOperatingSystem,
-    MAX_INSPECTOR_WIDTH, MAX_POLLING_INTERVAL_MS, MIN_INSPECTOR_WIDTH, MIN_POLLING_INTERVAL_MS,
-    ProcessSignal, RemoteHostsState, SearchQuery, SignalOutcome, SnapshotDocument, SnapshotEntry,
-    normalize_saved_filters, normalized_visible_columns,
+    AppSettings, HostCapabilities, HostOperatingSystem, MAX_INSPECTOR_WIDTH,
+    MAX_POLLING_INTERVAL_MS, MIN_INSPECTOR_WIDTH, MIN_POLLING_INTERVAL_MS, ProcessSignal,
+    RemoteHostsState, SearchQuery, SignalOutcome, SnapshotEntry, normalize_saved_filters,
+    normalized_visible_columns,
 };
 use std::sync::Arc;
 
@@ -456,6 +456,8 @@ impl AppCore {
                 signal,
                 outcome,
             } => self.on_signal_sent(source, signal, outcome),
+            CoreEvent::SnapshotIconsImported => self.publish_icons(true),
+            CoreEvent::IconsFetched(results) => self.on_icons_fetched(results),
             CoreEvent::SnapshotsListed(entries) => {
                 self.snapshots = entries;
                 self.mark(CoreChanges {
@@ -936,145 +938,11 @@ impl AppCore {
         self.persist_tabs();
     }
 
-    // Snapshots
-
-    pub(crate) fn refresh_snapshot_list(&self) {
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        self.spawn(move || sink.post(CoreEvent::SnapshotsListed(store.list().unwrap_or_default())));
-    }
-
     fn file_chosen(&mut self, choice: FileChoice) {
         if choice.outcome == FileChooserOutcome::Failed {
             self.toast("fileChooserFailed", Vec::new(), ToastTone::Error);
         }
         self.emit(UiEvent::FileChosen(choice));
-    }
-
-    fn take_snapshot(&mut self) {
-        let tab = &self.tabs[self.active];
-        let snapshot = Arc::clone(tab.session.snapshot());
-        let context = tab
-            .profile_id
-            .as_deref()
-            .map(|profile| self.remote_snapshot_context(profile, &snapshot));
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        let wall = self.wall();
-        self.spawn(move || {
-            let (host, icons) = match context {
-                Some(context) => {
-                    let icons = context.icons_base64();
-                    (Some(context.host), icons)
-                }
-                None => (None, Default::default()),
-            };
-            let document = SnapshotDocument {
-                schema_version: if host.is_some() {
-                    CURRENT_SCHEMA_VERSION
-                } else {
-                    1
-                },
-                exported_at_unix_ms: wall,
-                source: "ProcessLama".into(),
-                display_name: None,
-                host,
-                icons,
-                snapshot: (*snapshot).clone(),
-            };
-            sink.post(CoreEvent::SnapshotSaved(store.save(&document).map(|_| ())));
-        });
-    }
-
-    fn open_snapshot(&mut self, path: String) {
-        let tab = self.tabs[self.active].key.clone();
-        let saved = self.snapshots.iter().any(|entry| entry.path == path);
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        self.spawn(move || {
-            let result = (|| {
-                let stored = if saved {
-                    path.clone()
-                } else {
-                    store.import(&path)?
-                };
-                let document = store.read(&stored)?;
-                Ok((stored, document))
-            })();
-            sink.post(CoreEvent::SnapshotOpened { tab, path, result });
-        });
-    }
-
-    fn on_snapshot_opened(
-        &mut self,
-        tab: &str,
-        result: Result<(String, SnapshotDocument), String>,
-    ) {
-        match result {
-            Ok((stored, document)) => {
-                self.import_snapshot_icons(&document);
-                let now = self.now();
-                if let Some(tab) = self.tabs.iter_mut().find(|candidate| candidate.key == tab) {
-                    tab.session
-                        .load_snapshot(stored, Arc::new(document.snapshot), now);
-                }
-                self.toast("snapshotLoaded", vec![], ToastTone::Neutral);
-                self.refresh_snapshot_list();
-            }
-            Err(error) => self.toast("snapshotLoadFailed", vec![error], ToastTone::Error),
-        }
-    }
-
-    fn export_snapshot(&mut self, path: String, target: String) {
-        let Some(entry) = self
-            .snapshots
-            .iter()
-            .find(|entry| entry.path == path)
-            .cloned()
-        else {
-            return;
-        };
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        self.spawn(move || {
-            let result = store.export(&entry, &target);
-            sink.post(CoreEvent::SnapshotExported { target, result });
-        });
-    }
-
-    fn rename_snapshot(&mut self, path: String, name: String) {
-        let Some(entry) = self
-            .snapshots
-            .iter()
-            .find(|entry| entry.path == path)
-            .cloned()
-        else {
-            return;
-        };
-        let name = name.trim().to_owned();
-        if name.is_empty() {
-            return;
-        }
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        self.spawn(move || sink.post(CoreEvent::SnapshotRenamed(store.rename(&entry, &name))));
-    }
-
-    fn delete_snapshot(&mut self, path: String) {
-        let Some(entry) = self
-            .snapshots
-            .iter()
-            .find(|entry| entry.path == path)
-            .cloned()
-        else {
-            return;
-        };
-        let store = Arc::clone(&self.ports.snapshots);
-        let sink = self.sink();
-        self.spawn(move || {
-            let result = store.delete(&entry);
-            sink.post(CoreEvent::SnapshotDeleted { path, result });
-        });
     }
 
     // Signals

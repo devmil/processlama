@@ -14,6 +14,7 @@ pub mod remote;
 pub mod remote_ports;
 pub mod session;
 mod session_types;
+mod snapshots;
 pub mod time;
 
 pub use crate::core::*;

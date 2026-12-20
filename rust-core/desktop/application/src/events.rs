@@ -38,6 +38,8 @@ pub enum CoreEvent {
         signal: ProcessSignal,
         outcome: Result<SignalOutcome, String>,
     },
+    SnapshotIconsImported,
+    IconsFetched(Vec<crate::icons::IconFetchResult>),
     SnapshotsListed(Vec<SnapshotEntry>),
     SnapshotSaved(Result<(), String>),
     SnapshotOpened {

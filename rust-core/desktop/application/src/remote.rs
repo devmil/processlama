@@ -20,16 +20,13 @@ use processlama_domain::{
     MAXIMUM_REMOTE_HOST_PROFILES, MAXIMUM_REMOTE_TABS, MIN_REMOTE_ICON_CACHE_BYTES, ProcessIconRef,
     ProcessIdentity, ProcessSignal, ProcessSnapshot, REMOTE_HOST_DISPLAY_NAME_MAX_LENGTH,
     RemoteConnectionPhase, RemoteFailureCode, RemoteHelperHello, RemoteHelperTarget,
-    RemoteHostFacts, RemoteHostProfile, RemoteInstallResult, SignalOutcome, SnapshotDocument,
-    SnapshotHost, is_valid_alias, is_valid_display_name,
+    RemoteHostFacts, RemoteHostProfile, RemoteInstallResult, SignalOutcome, is_valid_alias,
+    is_valid_display_name,
 };
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
-
-/// Icon bytes one snapshot embeds; the bound of one `icons.fetch`.
-const SNAPSHOT_ICON_BYTES: usize = 4 * 1024 * 1024;
 
 /// What one remote host's connection is doing.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -157,11 +154,6 @@ pub enum RemoteEvent {
         source: SourceId,
         serial: u64,
         result: TelemetryResult,
-    },
-    IconsFetched {
-        source_key: String,
-        hashes: Vec<String>,
-        icons: HashMap<String, Vec<u8>>,
     },
 }
 
@@ -336,82 +328,6 @@ pub fn network_service_install_command(
     Some(format!(
         "curl -fsSLO https://github.com/devmil/processlama/releases/download/v{version}-{build}/{name}.tar.gz && tar -xzf {name}.tar.gz && sudo ./{name}/install.sh"
     ))
-}
-
-pub(crate) struct RemoteSnapshotContext {
-    pub host: SnapshotHost,
-    pub icons: Vec<(String, Vec<u8>)>,
-}
-
-impl RemoteSnapshotContext {
-    pub fn icons_base64(&self) -> BTreeMap<String, String> {
-        self.icons
-            .iter()
-            .map(|(hash, bytes)| (hash.clone(), base64_encode(bytes)))
-            .collect()
-    }
-}
-
-pub(crate) fn base64_encode(bytes: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b = [
-            chunk[0],
-            *chunk.get(1).unwrap_or(&0),
-            *chunk.get(2).unwrap_or(&0),
-        ];
-        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
-        out.push(TABLE[(n >> 18) as usize & 63] as char);
-        out.push(TABLE[(n >> 12) as usize & 63] as char);
-        out.push(if chunk.len() > 1 {
-            TABLE[(n >> 6) as usize & 63] as char
-        } else {
-            '='
-        });
-        out.push(if chunk.len() > 2 {
-            TABLE[n as usize & 63] as char
-        } else {
-            '='
-        });
-    }
-    out
-}
-
-pub(crate) fn base64_decode(text: &str) -> Option<Vec<u8>> {
-    let value = |c: u8| -> Option<u32> {
-        Some(match c {
-            b'A'..=b'Z' => u32::from(c - b'A'),
-            b'a'..=b'z' => u32::from(c - b'a') + 26,
-            b'0'..=b'9' => u32::from(c - b'0') + 52,
-            b'+' => 62,
-            b'/' => 63,
-            _ => return None,
-        })
-    };
-    let bytes = text.as_bytes();
-    if !bytes.len().is_multiple_of(4) {
-        return None;
-    }
-    let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
-    for chunk in bytes.chunks(4) {
-        let pad = chunk.iter().rev().take_while(|c| **c == b'=').count();
-        let mut n = 0u32;
-        for (i, c) in chunk.iter().enumerate() {
-            n <<= 6;
-            if i < 4 - pad {
-                n |= value(*c)?;
-            }
-        }
-        out.push((n >> 16) as u8);
-        if pad < 2 {
-            out.push((n >> 8) as u8);
-        }
-        if pad < 1 {
-            out.push(n as u8);
-        }
-    }
-    Some(out)
 }
 
 impl AppCore {
@@ -1401,11 +1317,6 @@ impl AppCore {
                 serial,
                 result,
             } => self.on_telemetry(source, serial, result),
-            RemoteEvent::IconsFetched {
-                source_key,
-                hashes,
-                icons,
-            } => self.on_icons_fetched(&source_key, &hashes, icons),
         }
     }
 
@@ -1687,75 +1598,6 @@ impl AppCore {
         });
     }
 
-    pub(crate) fn remote_snapshot_context(
-        &self,
-        profile_id: &str,
-        snapshot: &ProcessSnapshot,
-    ) -> RemoteSnapshotContext {
-        let profile = self.profile(profile_id);
-        let facts = self
-            .remote
-            .hosts
-            .get(profile_id)
-            .and_then(|host| host.state.hello.as_ref().map(|hello| hello.facts.clone()))
-            .or_else(|| profile.and_then(|profile| profile.last_known.clone()));
-        let mut icons = Vec::new();
-        let mut seen = std::collections::HashSet::new();
-        let mut total = 0usize;
-        for record in &snapshot.processes {
-            if let Some(ProcessIconRef::Remote(hash)) = &record.icon
-                && seen.insert(hash.clone())
-                && let Some(bytes) = self.ports.icon_cache.read(hash)
-                && total + bytes.len() <= SNAPSHOT_ICON_BYTES
-            {
-                total += bytes.len();
-                icons.push((hash.clone(), bytes));
-            }
-        }
-        RemoteSnapshotContext {
-            host: SnapshotHost {
-                display_name: profile.map(|p| p.display_name.clone()).unwrap_or_default(),
-                alias: profile.map(|p| p.ssh_alias.clone()).unwrap_or_default(),
-                operating_system: facts
-                    .as_ref()
-                    .map(|f| f.target.os().to_owned())
-                    .unwrap_or_default(),
-                architecture: facts
-                    .as_ref()
-                    .map(|f| f.target.arch().to_owned())
-                    .unwrap_or_default(),
-            },
-            icons,
-        }
-    }
-
-    pub(crate) fn import_snapshot_icons(&mut self, document: &SnapshotDocument) {
-        if document.icons.is_empty() {
-            return;
-        }
-        let icons: Vec<(String, Vec<u8>)> = document
-            .icons
-            .iter()
-            .filter_map(|(hash, encoded)| base64_decode(encoded).map(|bytes| (hash.clone(), bytes)))
-            .collect();
-        let cache = Arc::clone(&self.ports.icon_cache);
-        let sink = self.sink();
-        self.spawn(move || {
-            let mut stored: HashMap<String, Vec<u8>> = HashMap::new();
-            for (hash, bytes) in icons {
-                if cache.path_for(&hash).is_none() && cache.store(&hash, &bytes).is_some() {
-                    stored.insert(hash, Vec::new());
-                }
-            }
-            let hashes = stored.keys().cloned().collect();
-            sink.post(CoreEvent::Remote(RemoteEvent::IconsFetched {
-                source_key: String::new(),
-                hashes,
-                icons: HashMap::new(),
-            }));
-        });
-    }
-
     pub(crate) fn remote_dispose(&mut self) {
         let ids: Vec<String> = self.remote.hosts.keys().cloned().collect();
         for id in ids {
@@ -1770,14 +1612,6 @@ impl AppCore {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn base64_round_trips() {
-        for input in [&b""[..], b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar"] {
-            assert_eq!(base64_decode(&base64_encode(input)).as_deref(), Some(input));
-        }
-        assert_eq!(base64_encode(b"foobar"), "Zm9vYmFy");
-    }
 
     #[test]
     fn network_install_commands_only_for_linux() {

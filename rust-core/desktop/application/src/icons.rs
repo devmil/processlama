@@ -3,7 +3,6 @@
 
 use crate::core::{AppCore, CoreChanges, ToastTone};
 use crate::events::CoreEvent;
-use crate::remote::RemoteEvent;
 use crate::remote_ports::RemoteConnection;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -109,58 +108,41 @@ impl AppCore {
             for chunk in entries.chunks(ICON_BATCH_SIZE) {
                 let hashes: Vec<String> = chunk.iter().map(|(hash, _)| hash.clone()).collect();
                 self.icons.in_flight.extend(hashes.iter().cloned());
-                let keys: Vec<String> = chunk
-                    .iter()
-                    .flat_map(|(_, keys)| keys.iter().cloned())
-                    .collect::<HashSet<_>>()
-                    .into_iter()
-                    .collect();
+                let requests = chunk.to_vec();
                 let connection = Arc::clone(&connection);
                 let cache = Arc::clone(&self.ports.icon_cache);
                 let sink = self.sink();
                 self.spawn(move || {
                     let fetched = connection.fetch_icons(&hashes).unwrap_or_default();
-                    let mut stored = HashMap::new();
-                    for hash in &hashes {
-                        if let Some(bytes) = fetched.get(hash)
-                            && cache.store(hash, bytes).is_some()
-                        {
-                            stored.insert(hash.clone(), Vec::new());
-                        }
-                    }
-                    sink.post(CoreEvent::Remote(RemoteEvent::IconsFetched {
-                        source_key: keys.join("\n"),
-                        hashes,
-                        icons: stored,
-                    }));
+                    let results = requests
+                        .into_iter()
+                        .map(|(hash, sources)| {
+                            let stored = fetched
+                                .get(&hash)
+                                .is_some_and(|bytes| cache.store(&hash, bytes).is_some());
+                            IconFetchResult {
+                                hash,
+                                sources,
+                                stored,
+                            }
+                        })
+                        .collect();
+                    sink.post(CoreEvent::IconsFetched(results));
                 });
             }
         }
     }
 
-    pub(crate) fn on_icons_fetched(
-        &mut self,
-        source_keys: &str,
-        hashes: &[String],
-        stored: HashMap<String, Vec<u8>>,
-    ) {
-        for hash in hashes {
-            self.icons.in_flight.remove(hash);
-            if !stored.contains_key(hash) && !source_keys.is_empty() {
-                // Remembered for this connection; the row keeps its letter.
-                for key in source_keys.split('\n') {
-                    self.icons
-                        .failed
-                        .entry(key.to_owned())
-                        .or_default()
-                        .insert(hash.clone());
-                }
-            }
-        }
+    pub(crate) fn on_icons_fetched(&mut self, results: Vec<IconFetchResult>) {
+        let changed = self.icons.finish_fetch(results);
+        self.publish_icons(changed);
+    }
+
+    pub(crate) fn publish_icons(&mut self, changed: bool) {
         let keep: HashSet<String> = self.icons.referenced.values().flatten().cloned().collect();
         let limit = self.remote_state.icon_cache_bytes;
         let cache = Arc::clone(&self.ports.icon_cache);
-        if !stored.is_empty() || source_keys.is_empty() {
+        if changed {
             self.icons.revision += 1;
             self.mark(CoreChanges {
                 icons: true,
@@ -180,5 +162,58 @@ impl AppCore {
             ..CoreChanges::default()
         });
         self.toast("remoteIconCacheCleared", vec![], ToastTone::Success);
+    }
+}
+
+#[derive(Debug)]
+pub struct IconFetchResult {
+    hash: String,
+    sources: HashSet<String>,
+    stored: bool,
+}
+
+impl IconService {
+    fn finish_fetch(&mut self, results: Vec<IconFetchResult>) -> bool {
+        let mut changed = false;
+        for IconFetchResult {
+            hash,
+            sources,
+            stored,
+        } in results
+        {
+            self.in_flight.remove(&hash);
+            if stored {
+                changed = true;
+            } else {
+                for key in sources {
+                    self.failed.entry(key).or_default().insert(hash.clone());
+                }
+            }
+        }
+        changed
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failures_are_scoped_to_the_sources_that_requested_each_hash() {
+        let mut service = IconService::default();
+        service
+            .in_flight
+            .extend(["one".into(), "two".into(), "pending".into()]);
+        let result = |hash: &str, key: &str, stored| IconFetchResult {
+            hash: hash.into(),
+            sources: HashSet::from([key.into()]),
+            stored,
+        };
+        assert!(service.finish_fetch(vec![result("one", "a", false), result("two", "b", true)]));
+        assert_eq!(
+            service.failed,
+            HashMap::from([("a".into(), HashSet::from(["one".into()]))])
+        );
+        assert_eq!(service.in_flight, HashSet::from(["pending".into()]));
     }
 }
