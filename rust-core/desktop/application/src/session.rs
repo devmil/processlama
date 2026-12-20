@@ -16,7 +16,7 @@ use processlama_domain::{
     AppSettings, DetailSection, HostCapabilities, HostOperatingSystem, ProcessDetail,
     ProcessIdentity, ProcessPortOwner, ProcessPorts, ProcessRecord, ProcessSnapshot,
     ProcessTopology, SearchAspect, SearchOptions, SearchQuery, SortColumn, SortDirection,
-    TextMatcher, is_loopback_address,
+    TextMatcher, TreeMetrics, is_loopback_address,
 };
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -24,61 +24,6 @@ use std::sync::Arc;
 
 /// How often the inspector refreshes the selection's detail while visible.
 pub const INSPECTOR_DETAIL_INTERVAL_MS: u64 = 2000;
-
-#[derive(Clone, Copy, Debug, Default)]
-struct TreeMetrics {
-    cpu: f64,
-    gpu: f64,
-    rss: u64,
-    network_in: f64,
-    network_out: f64,
-    storage_read: f64,
-    storage_write: f64,
-    storage_available: bool,
-    descendant_count: u64,
-}
-
-impl TreeMetrics {
-    fn own(record: &ProcessRecord) -> Self {
-        Self {
-            cpu: record.cpu_usage,
-            gpu: record.gpu_usage,
-            rss: record.rss_bytes,
-            network_in: record.network_in_bytes_per_second,
-            network_out: record.network_out_bytes_per_second,
-            storage_read: record.storage_read_bytes_per_second,
-            storage_write: record.storage_write_bytes_per_second,
-            storage_available: record.storage_io_available,
-            descendant_count: 0,
-        }
-    }
-
-    fn native(record: &ProcessRecord) -> Self {
-        Self {
-            cpu: record.tree_cpu_usage,
-            gpu: record.tree_gpu_usage,
-            rss: record.tree_rss_bytes,
-            network_in: record.tree_network_in_bytes_per_second,
-            network_out: record.tree_network_out_bytes_per_second,
-            storage_read: record.tree_storage_read_bytes_per_second,
-            storage_write: record.tree_storage_write_bytes_per_second,
-            storage_available: record.tree_storage_io_available,
-            descendant_count: record.descendant_count,
-        }
-    }
-
-    fn add_child(&mut self, other: &Self) {
-        self.cpu += other.cpu;
-        self.gpu += other.gpu;
-        self.rss += other.rss;
-        self.network_in += other.network_in;
-        self.network_out += other.network_out;
-        self.storage_read += other.storage_read;
-        self.storage_write += other.storage_write;
-        self.storage_available |= other.storage_available;
-        self.descendant_count += other.descendant_count + 1;
-    }
-}
 
 /// What changed since the owner last drained [`ProcessSession::take_changes`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -112,13 +57,12 @@ pub struct ProcessSession {
 
     expanded: HashSet<ProcessIdentity>,
     pinned: Arc<HashSet<ProcessIdentity>>,
-    parent_by_identity: HashMap<ProcessIdentity, Option<ProcessIdentity>>,
     records: HashMap<ProcessIdentity, Arc<ProcessRecord>>,
-    children_by_parent: HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>>,
     sorted_children_by_parent: HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>>,
     tree_metrics: HashMap<ProcessIdentity, TreeMetrics>,
     sorted_children_dirty: bool,
-    cached_topology: Option<Arc<ProcessTopology>>,
+    topology: Arc<ProcessTopology>,
+    using_native_topology: bool,
 
     active_snapshot: Arc<ProcessSnapshot>,
     display_records: Vec<Arc<ProcessRecord>>,
@@ -174,13 +118,12 @@ impl ProcessSession {
             loaded_snapshot_path: None,
             expanded: HashSet::new(),
             pinned: Arc::new(HashSet::new()),
-            parent_by_identity: HashMap::new(),
             records: HashMap::new(),
-            children_by_parent: HashMap::new(),
             sorted_children_by_parent: HashMap::new(),
             tree_metrics: HashMap::new(),
             sorted_children_dirty: true,
-            cached_topology: None,
+            topology: Arc::default(),
+            using_native_topology: false,
             active_snapshot: Arc::new(ProcessSnapshot::empty(None)),
             display_records: Vec::new(),
             change_markers: HashMap::new(),
@@ -464,7 +407,7 @@ impl ProcessSession {
         if self.disposed || self.loaded_snapshot_path.is_some() || self.window_resizing {
             return;
         }
-        if self.frozen && self.has_structural_change(&self.active_snapshot, &next) {
+        if self.frozen && self.has_structural_change(&next) {
             self.queued_snapshot = Some(Arc::clone(&next));
             let merged = self.merge_metrics_keeping_structure(&next);
             self.active_snapshot = Arc::new(merged);
@@ -731,7 +674,7 @@ impl ProcessSession {
             self.publish_tree(true, false, now);
             return;
         }
-        if let Some(Some(parent)) = self.parent_by_identity.get(&row.identity).copied() {
+        if let Some(Some(parent)) = self.topology.parents().get(&row.identity).copied() {
             self.select_identity(parent, now);
         }
     }
@@ -741,7 +684,7 @@ impl ProcessSession {
         let Some(row) = self.selected_visible_row() else {
             return;
         };
-        let subtree = self.subtree_identities(row.identity);
+        let subtree = self.topology.subtree(row.identity);
         self.expanded.extend(subtree);
         self.publish_tree(true, false, now);
     }
@@ -751,7 +694,7 @@ impl ProcessSession {
         let Some(row) = self.selected_visible_row() else {
             return;
         };
-        for identity in self.subtree_identities(row.identity) {
+        for identity in self.topology.subtree(row.identity) {
             self.expanded.remove(&identity);
         }
         self.publish_tree(true, false, now);
@@ -769,7 +712,7 @@ impl ProcessSession {
             return;
         }
         match self.focused {
-            Some(current) if self.subtree_identities(current).contains(&identity) => {
+            Some(current) if self.topology.subtree(current).any(|id| id == identity) => {
                 self.focus_stack.push(current);
             }
             _ => self.focus_stack.clear(),
@@ -967,20 +910,6 @@ impl ProcessSession {
             .cloned()
     }
 
-    fn subtree_identities(&self, root: ProcessIdentity) -> HashSet<ProcessIdentity> {
-        let mut identities = HashSet::new();
-        let mut pending = vec![root];
-        while let Some(identity) = pending.pop() {
-            if !identities.insert(identity) {
-                continue;
-            }
-            if let Some(children) = self.children_by_parent.get(&Some(identity)) {
-                pending.extend(children.iter().copied());
-            }
-        }
-        identities
-    }
-
     // Caches
 
     fn rebuild_tree_caches(&mut self, record_metrics: bool) {
@@ -989,104 +918,39 @@ impl ProcessSession {
             .iter()
             .map(|record| (record.identity(), Arc::clone(record)))
             .collect();
-        let native = self.active_snapshot.topology.clone();
-        let use_native = native.as_ref().is_some_and(|topology| {
+        let native = self.active_snapshot.topology.as_ref().filter(|topology| {
             !self
                 .change_markers
                 .values()
                 .any(|marker| *marker == ChangeMarker::Terminated)
-                && topology.parent_by_identity.len() == records.len()
+                && topology.parents().len() == records.len()
         });
-        let topology_changed;
-        if use_native {
-            let topology = native.expect("checked above");
-            topology_changed = !self
-                .cached_topology
-                .as_ref()
-                .is_some_and(|cached| Arc::ptr_eq(cached, &topology));
-            if topology_changed {
-                self.children_by_parent = topology.children_by_parent.clone();
-                self.parent_by_identity = topology.parent_by_identity.clone();
-            }
-            self.cached_topology = Some(topology);
+        let topology_changed = if let Some(topology) = native {
+            let changed = !Arc::ptr_eq(&self.topology, topology);
+            self.topology = Arc::clone(topology);
+            changed
         } else {
-            topology_changed = self.cached_topology.is_some()
+            let changed = self.using_native_topology
                 || !self.change_markers.is_empty()
                 || records.len() != self.records.len()
                 || records.iter().any(|(identity, record)| {
                     self.records.get(identity).map(|cached| cached.ppid) != Some(record.ppid)
                 });
-            if topology_changed {
-                let parents = self.parent_links(&self.display_records);
-                let mut children: HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>> =
-                    HashMap::new();
-                for record in &self.display_records {
-                    let identity = record.identity();
-                    if let Some(parent) = parents.get(&identity) {
-                        children.entry(*parent).or_default().push(identity);
-                    }
-                }
-                self.children_by_parent = children;
-                self.parent_by_identity = parents;
+            if changed {
+                self.topology =
+                    Arc::new(ProcessTopology::from_records(&self.display_records, |id| {
+                        self.change_markers.get(&id) == Some(&ChangeMarker::Terminated)
+                    }));
             }
-            self.cached_topology = None;
-        }
+            changed
+        };
+        self.using_native_topology = native.is_some();
         self.sorted_children_dirty |= topology_changed || !self.sort_column.is_stable();
         self.records = records;
-        self.rebuild_tree_metrics(record_metrics);
-    }
-
-    fn rebuild_tree_metrics(&mut self, record_metrics: bool) {
-        self.tree_metrics = self.compute_tree_metrics();
+        self.tree_metrics = self.topology.metrics(&self.records);
         if record_metrics {
             self.record_histories();
         }
-    }
-
-    fn compute_tree_metrics(&self) -> HashMap<ProcessIdentity, TreeMetrics> {
-        let mut memo: HashMap<ProcessIdentity, TreeMetrics> =
-            HashMap::with_capacity(self.records.len());
-        // Post-order over every identity without recursion.
-        for root in self.records.keys() {
-            if memo.contains_key(root) {
-                continue;
-            }
-            let mut stack: Vec<(ProcessIdentity, bool)> = vec![(*root, false)];
-            while let Some((identity, children_done)) = stack.pop() {
-                if memo.contains_key(&identity) {
-                    continue;
-                }
-                let record = self.records.get(&identity);
-                if let Some(record) = record
-                    && record.has_native_tree_metrics()
-                {
-                    memo.insert(identity, TreeMetrics::native(record));
-                    continue;
-                }
-                let children = self
-                    .children_by_parent
-                    .get(&Some(identity))
-                    .map_or(&[][..], Vec::as_slice);
-                if !children_done {
-                    stack.push((identity, true));
-                    for child in children {
-                        if !memo.contains_key(child) {
-                            stack.push((*child, false));
-                        }
-                    }
-                    continue;
-                }
-                let mut total =
-                    record.map_or_else(TreeMetrics::default, |record| TreeMetrics::own(record));
-                for child in children {
-                    if let Some(metrics) = memo.get(child) {
-                        total.add_child(metrics);
-                    }
-                }
-                memo.insert(identity, total);
-            }
-        }
-        memo
     }
 
     fn record_histories(&mut self) {
@@ -1128,7 +992,7 @@ impl ProcessSession {
 
     fn rebuild_sorted_children(&mut self) {
         self.sorted_children_dirty = false;
-        let mut sorted = self.children_by_parent.clone();
+        let mut sorted = self.topology.children().clone();
         for children in sorted.values_mut() {
             children.sort_by(|left, right| self.compare_identities(*left, *right));
         }
@@ -1139,7 +1003,7 @@ impl ProcessSession {
         &self,
         previous: &HashMap<ProcessIdentity, usize>,
     ) -> HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>> {
-        let mut ordered = self.children_by_parent.clone();
+        let mut ordered = self.topology.children().clone();
         for children in ordered.values_mut() {
             children.sort_by(
                 |left, right| match (previous.get(left), previous.get(right)) {
@@ -1155,13 +1019,13 @@ impl ProcessSession {
 
     fn compare_identities(&self, left: ProcessIdentity, right: ProcessIdentity) -> Ordering {
         let (Some(l), Some(r)) = (self.records.get(&left), self.records.get(&right)) else {
-            return compare_by_pid(left, right);
+            return left.cmp(&right);
         };
         let lm = self.tree_metrics.get(&left);
         let rm = self.tree_metrics.get(&right);
         let f = |a: f64, b: f64| a.partial_cmp(&b).unwrap_or(Ordering::Equal);
         let base = match self.sort_column {
-            SortColumn::Tree => compare_by_pid(left, right),
+            SortColumn::Tree => left.cmp(&right),
             SortColumn::Pid => l.pid.cmp(&r.pid),
             SortColumn::Name => l
                 .display_name()
@@ -1222,47 +1086,14 @@ impl ProcessSession {
             SortDirection::Descending => base.reverse(),
         };
         if ordered == Ordering::Equal {
-            compare_by_pid(left, right)
+            left.cmp(&right)
         } else {
             ordered
         }
     }
 
-    fn parent_links(
-        &self,
-        records: &[Arc<ProcessRecord>],
-    ) -> HashMap<ProcessIdentity, Option<ProcessIdentity>> {
-        let mut by_pid: HashMap<i32, ProcessIdentity> = HashMap::with_capacity(records.len());
-        for record in records {
-            let identity = record.identity();
-            let terminated = self.change_markers.get(&identity) == Some(&ChangeMarker::Terminated);
-            match by_pid.get(&identity.pid) {
-                None => {
-                    by_pid.insert(identity.pid, identity);
-                }
-                Some(existing) => {
-                    let existing_terminated =
-                        self.change_markers.get(existing) == Some(&ChangeMarker::Terminated);
-                    if existing_terminated && !terminated {
-                        by_pid.insert(identity.pid, identity);
-                    }
-                }
-            }
-        }
-        records
-            .iter()
-            .map(|record| {
-                let parent = if record.ppid == record.pid {
-                    None
-                } else {
-                    by_pid.get(&record.ppid).copied()
-                };
-                (record.identity(), parent)
-            })
-            .collect()
-    }
-
-    fn has_structural_change(&self, current: &ProcessSnapshot, next: &ProcessSnapshot) -> bool {
+    fn has_structural_change(&self, next: &ProcessSnapshot) -> bool {
+        let current = &self.active_snapshot;
         if current.processes.is_empty() {
             return false;
         }
@@ -1271,20 +1102,7 @@ impl ProcessSession {
         {
             return false;
         }
-        let current_parents = current.topology.as_ref().map_or_else(
-            || self.parent_links(&current.processes),
-            |t| t.parent_by_identity.clone(),
-        );
-        let next_parents = next.topology.as_ref().map_or_else(
-            || self.parent_links(&next.processes),
-            |t| t.parent_by_identity.clone(),
-        );
-        if current_parents.len() != next_parents.len() {
-            return true;
-        }
-        current_parents
-            .iter()
-            .any(|(identity, parent)| next_parents.get(identity) != Some(parent))
+        current.resolved_topology().parents() != next.resolved_topology().parents()
     }
 
     fn merge_metrics_keeping_structure(&self, metrics: &ProcessSnapshot) -> ProcessSnapshot {
@@ -1307,12 +1125,7 @@ impl ProcessSession {
                 }
             })
             .collect();
-        let topology = current.topology.clone().unwrap_or_else(|| {
-            let parents = self.parent_links(&current.processes);
-            let order: Vec<ProcessIdentity> =
-                current.processes.iter().map(|r| r.identity()).collect();
-            Arc::new(ProcessTopology::new(None, parents, &order))
-        });
+        let topology = current.resolved_topology();
         ProcessSnapshot {
             generated_at_unix_ms: metrics.generated_at_unix_ms,
             platform: metrics.platform.clone(),
@@ -1656,16 +1469,8 @@ impl ProcessSession {
     }
 
     fn subtree_ports(&self, root: ProcessIdentity) -> Option<ProcessPorts> {
-        let mut pending = vec![root];
-        let mut visited = HashSet::new();
         let mut sources: Vec<PortSource> = Vec::new();
-        while let Some(identity) = pending.pop() {
-            if !visited.insert(identity) {
-                continue;
-            }
-            if let Some(children) = self.children_by_parent.get(&Some(identity)) {
-                pending.extend(children.iter().copied());
-            }
+        for identity in self.topology.subtree(root) {
             if self.change_markers.get(&identity) == Some(&ChangeMarker::Terminated) {
                 continue;
             }
@@ -1723,12 +1528,6 @@ impl ProcessSession {
         }
         owners
     }
-}
-
-fn compare_by_pid(left: ProcessIdentity, right: ProcessIdentity) -> Ordering {
-    left.pid
-        .cmp(&right.pid)
-        .then(left.start_time_unix_ms.cmp(&right.start_time_unix_ms))
 }
 
 /// Ascending puts listeners first by their lowest listening port, then

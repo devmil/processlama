@@ -27,6 +27,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+fn is_lower_hex(text: &str, length: usize) -> bool {
+    text.len() == length
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 /// Most output bytes kept from an install, prune or uninstall script; login
 /// scripts may print before the status line.
 const SCRIPT_OUTPUT_BYTES: usize = 4096;

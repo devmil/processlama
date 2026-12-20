@@ -519,13 +519,6 @@ const HELLO_KEYS: [&str; 8] = [
     "body",
 ];
 
-fn is_lower_hex(text: &str, length: usize) -> bool {
-    text.len() == length
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
-
 /// Reads the launch script's text up to and including `<prefix> 1 start`.
 /// Returns the bytes after it, or the failure once the output ended.
 fn bootstrap(inner: &Inner, stdout: &mut impl Read) -> Result<Vec<u8>, ChannelFailure> {
@@ -590,7 +583,7 @@ fn parse_hello(inner: &Inner, bytes: &[u8]) -> Result<Hello, ChannelFailure> {
     let incarnation = map
         .get("incarnation")
         .and_then(Value::as_str)
-        .filter(|value| is_lower_hex(value, 32))
+        .filter(|value| crate::is_lower_hex(value, 32))
         .ok_or(ChannelFailure::BootstrapFailed)?;
     map.get("protocolMinor")
         .and_then(Value::as_u64)

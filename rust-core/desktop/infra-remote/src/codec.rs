@@ -66,13 +66,6 @@ fn boolean(map: &Map<String, Value>, key: &str, what: &'static str) -> Result<bo
     map.get(key).and_then(Value::as_bool).ok_or(Invalid(what))
 }
 
-fn is_lower_hex(text: &str, length: usize) -> bool {
-    text.len() == length
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
-
 fn column<'a>(map: &'a Map<String, Value>, key: &str, length: usize) -> Result<&'a Vec<Value>> {
     let values = map
         .get(key)
@@ -270,7 +263,7 @@ impl TelemetryDecoder {
             }
             let icon = match &columns["icon"][row] {
                 Value::Null => None,
-                Value::String(hash) if is_lower_hex(hash, 64) => Some(hash.clone()),
+                Value::String(hash) if ProcessIconRef::is_valid_hash(hash) => Some(hash.clone()),
                 _ => return Err(Invalid("icon")),
             };
             rows.push(StaticRow {
@@ -593,8 +586,8 @@ pub fn hello(body: &Value, build_id: &str) -> Result<RemoteHelperHello> {
     let parsed =
         processlama_wire::messages::HelloBody::parse(body).map_err(|_| Invalid("hello"))?;
     let target = RemoteHelperTarget::parse(parsed.target.as_str()).ok_or(Invalid("target"))?;
-    if !is_lower_hex(&parsed.host_instance_id, 32)
-        || !is_lower_hex(&parsed.hostname_hash, 16)
+    if !crate::is_lower_hex(&parsed.host_instance_id, 32)
+        || !crate::is_lower_hex(&parsed.hostname_hash, 16)
         || !parsed
             .processtree_revision
             .bytes()
@@ -705,7 +698,7 @@ mod tests {
         ));
         let topology = first.topology.as_ref().unwrap();
         assert_eq!(
-            topology.parent_by_identity[&ProcessIdentity::new(2, 20)],
+            topology.parents()[&ProcessIdentity::new(2, 20)],
             Some(ProcessIdentity::new(1, 10))
         );
 

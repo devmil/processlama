@@ -11,17 +11,10 @@ const ICON_BYTES: usize = 262_144;
 const ICON_SOURCE_PIXELS: u32 = 512;
 const PNG_SIGNATURE: [u8; 8] = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-fn is_hash(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
-
 /// A PNG whose header declares at most 512×512 pixels, at most 256 KiB, with
 /// the requested digest.
 pub fn is_acceptable_icon(sha256: &str, bytes: &[u8]) -> bool {
-    if !is_hash(sha256)
+    if !processlama_domain::ProcessIconRef::is_valid_hash(sha256)
         || bytes.len() > ICON_BYTES
         || bytes.len() < 33
         || bytes[..8] != PNG_SIGNATURE
@@ -75,7 +68,9 @@ impl FileIconCache {
                 ) else {
                     continue;
                 };
-                if is_hash(&key) && root.join(&key[..2]).join(format!("{key}.png")).exists() {
+                if processlama_domain::ProcessIconRef::is_valid_hash(&key)
+                    && root.join(&key[..2]).join(format!("{key}.png")).exists()
+                {
                     entries.insert(
                         key,
                         Entry {
