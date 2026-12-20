@@ -25,10 +25,11 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tomllib
 from pathlib import Path
 
-CRATE_USE = re.compile(r"\b(processlama_[a-z_]+|qtbridge)::")
-CARGO_DEPENDENCY = re.compile(r"^\s*([A-Za-z0-9_-]+)\s*=", re.M)
+LAYER_CRATE = r"(?:processlama_[a-z0-9_]+|devmil_remote|qtbridge)"
+CRATE_USE = re.compile(rf"\b({LAYER_CRATE})::")
 QML_IMPORT = re.compile(r"^\s*import\s+([A-Za-z][\w.]*)", re.M)
 
 
@@ -58,27 +59,26 @@ def rust_sources(directory: Path):
             yield path
 
 
-def dependencies(manifest: Path) -> set[str]:
-    text = manifest.read_text(encoding="utf-8")
-    names: set[str] = set()
-    section = None
-    for line in text.splitlines():
-        header = re.match(r"^\s*\[([^\]]+)\]", line)
-        if header:
-            section = header.group(1)
-            continue
-        if section and section.endswith("dependencies") and not section.startswith("dev-"):
-            if "dev-dependencies" in section:
-                continue
-            match = CARGO_DEPENDENCY.match(line)
-            if match:
-                names.add(normalize(match.group(1)))
+def dependencies(manifest: Path, workspace: dict) -> set[str]:
+    """Resolve Cargo package aliases, including target and build dependencies."""
+    cargo = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    names = set()
+    for table in (cargo, *cargo.get("target", {}).values()):
+        for section in ("dependencies", "build-dependencies"):
+            for name, spec in table.get(section, {}).items():
+                if isinstance(spec, dict) and spec.get("workspace"):
+                    spec = workspace.get(name)
+                package = spec.get("package", name) if isinstance(spec, dict) else name
+                names.add(normalize(package))
     return names
 
 
 def check_rust(root: Path) -> list[str]:
     errors: list[str] = []
     desktop = root / "rust-core" / "desktop"
+    manifest = desktop.parent / "Cargo.toml"
+    cargo = tomllib.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
+    workspace = cargo.get("workspace", {}).get("dependencies", {})
     if desktop.is_dir():
         for crate in sorted(path for path in desktop.iterdir() if (path / "Cargo.toml").is_file()):
             allowed = ALLOWED.get(crate.name)
@@ -88,8 +88,8 @@ def check_rust(root: Path) -> list[str]:
             if allowed is None:
                 continue
             own = normalize(f"processlama-{crate.name}")
-            for name in sorted(dependencies(crate / "Cargo.toml")):
-                if (name.startswith("processlama_") or name == "qtbridge") and name not in allowed and name != own:
+            for name in sorted(dependencies(crate / "Cargo.toml", workspace)):
+                if re.fullmatch(LAYER_CRATE, name) and name not in allowed and name != own:
                     errors.append(f"{crate.relative_to(root)}/Cargo.toml: {crate.name} must not depend on {name}")
             for source in rust_sources(crate / "src"):
                 for name in sorted(set(CRATE_USE.findall(source.read_text(encoding="utf-8")))):
@@ -97,6 +97,11 @@ def check_rust(root: Path) -> list[str]:
                         errors.append(f"{source.relative_to(root)}: {crate.name} must not use {name}")
     transport = root / "rust-core" / "devmil-remote"
     if transport.is_dir():
+        manifest = transport / "Cargo.toml"
+        if manifest.exists():
+            for name in sorted(dependencies(manifest, workspace)):
+                if name.startswith("processlama_"):
+                    errors.append(f"{manifest.relative_to(root)}: devmil_remote must not depend on {name}")
         for source in rust_sources(transport / "src"):
             if re.search(r"\bprocesslama_[a-z_]+::", source.read_text(encoding="utf-8")):
                 errors.append(f"{source.relative_to(root)}: devmil_remote must not import processlama_* crates")

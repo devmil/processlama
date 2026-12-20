@@ -20,6 +20,7 @@ The QML is embedded in the executable. While working on the UI, point the app at
 checkout to skip rebuilding: `PROCESSLAMA_QML_DIR=$PWD/qml cargo run ...`.
 `PROCESSLAMA_DATA_DIR` keeps settings and snapshots in a scratch folder.
 
+Use Python 3.11 or newer for verification (the architecture check uses `tomllib`).
 Install the Python CI tools with `python3 -m pip install -r tooling/requirements-ci.txt`.
 Run `./scripts/verify.sh` for the QML lint and tests, Rust formatting, Clippy and tests, and
 the generated-contract and architecture checks. The remote helper's end-to-end channel tests

@@ -40,13 +40,6 @@ pub struct SnapshotEntry {
     pub name: Option<String>,
 }
 
-fn is_sha256(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
-
 impl SnapshotDocument {
     pub fn from_json(value: &Value, now_ms: u64) -> Self {
         let empty = Map::new();
@@ -71,7 +64,7 @@ impl SnapshotDocument {
             .map(|icons| {
                 icons
                     .iter()
-                    .filter(|(key, _)| is_sha256(key))
+                    .filter(|(key, _)| ProcessIconRef::is_valid_hash(key))
                     .filter_map(|(key, value)| Some((key.clone(), value.as_str()?.to_owned())))
                     .collect()
             })

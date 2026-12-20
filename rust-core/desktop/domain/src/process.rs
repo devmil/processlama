@@ -1,6 +1,6 @@
 //! Process identities, records and snapshots.
 
-use std::collections::HashMap;
+pub use crate::topology::ProcessTopology;
 use std::sync::Arc;
 
 /// A process is identified by its PID and its start time: a PID alone can be
@@ -83,6 +83,16 @@ pub enum ProcessIconRef {
     File(String),
     /// A remote helper's icon by the SHA-256 of its PNG bytes.
     Remote(String),
+}
+
+impl ProcessIconRef {
+    /// Remote icon keys are lowercase SHA-256 digests.
+    pub fn is_valid_hash(value: &str) -> bool {
+        value.len() == 64
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    }
 }
 
 /// One process in a sample.
@@ -203,39 +213,6 @@ fn normalize_executable_name(value: &str) -> String {
         .collect()
 }
 
-/// Parent links of one sample, shared between metric-only samples of the
-/// same topology.
-#[derive(Debug, Default)]
-pub struct ProcessTopology {
-    pub version: Option<u64>,
-    pub parent_by_identity: HashMap<ProcessIdentity, Option<ProcessIdentity>>,
-    pub children_by_parent: HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>>,
-}
-
-impl ProcessTopology {
-    pub fn new(
-        version: Option<u64>,
-        parents: HashMap<ProcessIdentity, Option<ProcessIdentity>>,
-        order: &[ProcessIdentity],
-    ) -> Self {
-        let mut children_by_parent: HashMap<Option<ProcessIdentity>, Vec<ProcessIdentity>> =
-            HashMap::new();
-        for identity in order {
-            if let Some(parent) = parents.get(identity) {
-                children_by_parent
-                    .entry(*parent)
-                    .or_default()
-                    .push(*identity);
-            }
-        }
-        Self {
-            version,
-            parent_by_identity: parents,
-            children_by_parent,
-        }
-    }
-}
-
 /// One sample of every process on a host.
 #[derive(Clone, Debug, Default)]
 pub struct ProcessSnapshot {
@@ -247,6 +224,13 @@ pub struct ProcessSnapshot {
 }
 
 impl ProcessSnapshot {
+    /// Saved documents have PPIDs but no native links.
+    pub fn resolved_topology(&self) -> Arc<ProcessTopology> {
+        self.topology
+            .clone()
+            .unwrap_or_else(|| Arc::new(ProcessTopology::from_records(&self.processes, |_| false)))
+    }
+
     pub fn empty(error: Option<String>) -> Self {
         Self {
             generated_at_unix_ms: 0,

@@ -66,6 +66,19 @@ bridge objects, one borrow at a time.
   credit-limited and re-subscribed after a reconnect. A dropped connection makes the tab
   stale (last sample kept, history gap), never removes processes.
 
+## Snapshot and tree ownership
+
+- The application’s `snapshots` module coordinates the snapshot store and icon
+  cache. It captures the tab’s sample and host facts together, then reads icons
+  and builds the document on a worker. Importing cached icons has its own
+  completion event. Only live fetch results retire in-flight requests.
+- Domain `ProcessTopology` builds parent and child links together, resolves
+  missing native links from PPIDs, and owns traversal and metric aggregation.
+  It keeps one row per identity and breaks cycles at the lowest identity.
+- The session decides when to reuse a shared topology, retain terminated rows,
+  or hold the current structure while frozen. It supplies the live identity
+  preference for PID reuse and owns filtering, expansion, ordering and history.
+
 ## Rendering the tree
 
 `ProcessTreeModel` is a flat `QAbstractItemModel` over the session's visible rows and
