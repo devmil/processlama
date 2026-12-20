@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Process trees with circular parent links now open without hanging. Saving remote snapshots reads cached icons in the background.
 - On Linux with Wayland (for example Omarchy or Hyprland), the window content now keeps up with the window edge while you resize instead of looking cut off or leaving a gap.
 - ProcessLama now uses Qt 6.12.1 LTS. On macOS it requires macOS 14.4 or later.
 - On Linux, opening and exporting snapshots and saving diagnostics now use your desktop's own file chooser instead of a generic Qt one.
@@ -162,6 +163,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Changed
+
+- Process trees with circular parent links now open without hanging. Saving remote snapshots reads cached icons in the background.
 
 ## [2.0.0-beta.9] - 2026-12-15
 
