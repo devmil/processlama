@@ -172,6 +172,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.11] - 2026-12-23
+
 ### Fixed
 
 - Installing the network service now also works from the Linux AppImage.

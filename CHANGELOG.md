@@ -230,6 +230,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.11] - 2026-12-23
+
 ### Fixed
 
 - Linux AppImage: installing the network service copies the installer to a private temporary folder first, because root cannot read the AppImage's FUSE mount.
@@ -769,6 +771,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.10-55...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.10-55...HEAD
-[2.0.0-beta.10]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.10-55
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.11-56...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.11-56...HEAD
+[2.0.0-beta.11]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.11-56
