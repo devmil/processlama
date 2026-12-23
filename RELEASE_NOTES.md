@@ -168,6 +168,8 @@
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.10] - 2026-12-23
+
 ### Fixed
 
 - Clicking an inspector tab no longer shows a focus outline around the selected tab.

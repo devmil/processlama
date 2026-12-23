@@ -226,6 +226,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Beta]
 
+## [2.0.0-beta.10] - 2026-12-23
+
 ### Fixed
 
 - Inspector tabs no longer paint the keyboard focus ring when clicked with the mouse (updated vendored Meridian QML to `bc3ad83`).
@@ -750,6 +752,6 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   sparklines.
 
 
-[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.9-54...HEAD
-[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.9-54...HEAD
-[2.0.0-beta.9]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.9-54
+[Unreleased Stable]: https://github.com/devmil/processlama/compare/v2.0.0-beta.10-55...HEAD
+[Unreleased Beta]: https://github.com/devmil/processlama/compare/v2.0.0-beta.10-55...HEAD
+[2.0.0-beta.10]: https://github.com/devmil/processlama/releases/tag/v2.0.0-beta.10-55
