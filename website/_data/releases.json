@@ -3,68 +3,68 @@
   "history": [],
   "beta": {
     "latest": {
-      "version": "2.0.0-beta.10",
-      "build": 55,
+      "version": "2.0.0-beta.11",
+      "build": 56,
       "released": "2026-12-23",
-      "notesPath": "/download/ProcessLama-2.0.0-beta.10-55.html",
+      "notesPath": "/download/ProcessLama-2.0.0-beta.11-56.html",
       "channel": "beta",
       "productName": "ProcessLama",
       "artifacts": [
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.AppImage",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.AppImage",
-          "sha256": "f27ce21552d36986a7bde2be44a3640d380900c6265ee65683f25b9e44bad5a1",
+          "file": "ProcessLama-2.0.0-beta.11-56-linux-x86_64.AppImage",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-linux-x86_64.AppImage",
+          "sha256": "e5e4fc4a12d2adcdfe809d0b93101e7048a9bca4bd51df6ea1ead9fdb2929800",
           "sizeBytes": 42859000,
           "platform": "linux",
           "format": "appimage",
           "architectures": "x86_64",
           "minimumSystem": "Linux",
-          "updateSignature": "UovJKi+g1gNexMQpDOhO4R2HQS2k+UaEd3Zhnog2/EO9fX76yVRS2laC7J+kCEyNcR6QtJ7+Qd6lCtUblY5OCw=="
+          "updateSignature": "4bUqwsorjbKsTI5+VQpz71nuag5tCmEqlYEI8F3CvIByWTVrOBlm+w5buJAu6wcQvyVYcQBj9S8kvHOtIbJICw=="
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.deb",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.deb",
-          "sha256": "a4e42b695cc0cd331a348707aaa881d77f952e8d0c96e1522a33367262ad48ba",
-          "sizeBytes": 34164704,
+          "file": "ProcessLama-2.0.0-beta.11-56-linux-x86_64.deb",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-linux-x86_64.deb",
+          "sha256": "2fbb6496ca3b0ebcdf158046c01ca0128c3b3bafd3c202475aea898b39bb02af",
+          "sizeBytes": 34168916,
           "platform": "linux",
           "format": "deb",
           "architectures": "x86_64",
           "minimumSystem": "Linux"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.pkg.tar.zst",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.pkg.tar.zst",
-          "sha256": "e470550bb975df53352c1fea5558117c43e25c5f62a5da27c87df427e852cff3",
-          "sizeBytes": 43625002,
+          "file": "ProcessLama-2.0.0-beta.11-56-linux-x86_64.pkg.tar.zst",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-linux-x86_64.pkg.tar.zst",
+          "sha256": "bf56128ee36a20ecdefb090f03d83bd94730f79c78b35a61c63e09ef71a941d6",
+          "sizeBytes": 43628451,
           "platform": "linux",
           "format": "arch",
           "architectures": "x86_64",
           "minimumSystem": "Linux"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.rpm",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.rpm",
-          "sha256": "91736fd63edd2dc9e4662bf36bce39c65eb29e70a21381e87fa0984a9f7652aa",
-          "sizeBytes": 46620332,
+          "file": "ProcessLama-2.0.0-beta.11-56-linux-x86_64.rpm",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-linux-x86_64.rpm",
+          "sha256": "5a04ab82d5c82dc8565427155f631143c06a4a9e38dd7568a833c9a0f3261f17",
+          "sizeBytes": 46622258,
           "platform": "linux",
           "format": "rpm",
           "architectures": "x86_64",
           "minimumSystem": "Linux"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.tar.gz",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.tar.gz",
-          "sha256": "66eecad8c096c2bceabd1d6bcd1c1dfe5102816881b0f8aeca6c1f3a8a274aef",
-          "sizeBytes": 46301220,
+          "file": "ProcessLama-2.0.0-beta.11-56-linux-x86_64.tar.gz",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-linux-x86_64.tar.gz",
+          "sha256": "7736132a80cedb25b1b1825dab020865e9dda203cc4c6e8065be945d6a6df60a",
+          "sizeBytes": 46305075,
           "platform": "linux",
           "format": "tar",
           "architectures": "x86_64",
           "minimumSystem": "Linux"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-windows-x86_64.msi",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-windows-x86_64.msi",
-          "sha256": "e8480541e9cb22071a910e78d1ca58938ada1d3591f3200e6340eb1a021ead5f",
+          "file": "ProcessLama-2.0.0-beta.11-56-windows-x86_64.msi",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-windows-x86_64.msi",
+          "sha256": "6c9fbf2fe9e93604fe849c8937a0ccbb9aeb9d49d943687c28194eaa705927fa",
           "sizeBytes": 51653530,
           "platform": "windows",
           "format": "msi",
@@ -72,30 +72,30 @@
           "minimumSystem": "Windows 10 1809"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55-windows-x86_64.zip",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-windows-x86_64.zip",
-          "sha256": "057515fbb90a542014744ea0c6224d30e7f4bb96203a5b4298e6d0e559b8496e",
-          "sizeBytes": 62094260,
+          "file": "ProcessLama-2.0.0-beta.11-56-windows-x86_64.zip",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56-windows-x86_64.zip",
+          "sha256": "f04b174e6ec6d8589e28fb7ff018cd87db962aadfc379321855affd090a3d29e",
+          "sizeBytes": 62095091,
           "platform": "windows",
           "format": "zip",
           "architectures": "x86_64",
           "minimumSystem": "Windows 10 1809"
         },
         {
-          "file": "ProcessLama-2.0.0-beta.10-55.dmg",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55.dmg",
-          "sha256": "2dda4e6e93686e6acab031d967594eb96c19a0793027aeea4f543ca970982f64",
-          "sizeBytes": 76836659,
+          "file": "ProcessLama-2.0.0-beta.11-56.dmg",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/ProcessLama-2.0.0-beta.11-56.dmg",
+          "sha256": "b0a8afd6ee8808f87b4ac877350be068d3b7e5ed5a02de13e5733d2b50e1394e",
+          "sizeBytes": 76447937,
           "platform": "macos",
           "format": "dmg",
           "architectures": "Apple Silicon & Intel",
           "minimumSystem": "macOS 14.4",
-          "sparkleSignature": "Mu/xDeGV3BHXxbFk6gpKEk4gsWqaZnY9TVzoLmFKQVANZHd1kCui3fFZYdn0IMMCnkLCGK+6SFHU5mOhesCsAQ=="
+          "sparkleSignature": "jxORcr5+29huep0xxzqGE7HA2yG5yegjTfprdqSwt16VRg6ZSWlrmjftflhH8kDH6njFRXV8Na0lhdAuq/kbBQ=="
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.deb",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.deb",
-          "sha256": "bd594510817483b46a942b9316f3a2077716488029f3eac93be12b3c27f01853",
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-aarch64.deb",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-aarch64.deb",
+          "sha256": "f357d68f7751423f47516476685f2659d0be47c71223f28340269a69d7af36db",
           "sizeBytes": 331994,
           "platform": "linux-network",
           "format": "deb",
@@ -103,19 +103,19 @@
           "minimumSystem": "glibc 2.34, systemd"
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.rpm",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.rpm",
-          "sha256": "5641897d740cb4973cea38403f0b1f12d079b6d9804823cc2753e30321fedfae",
-          "sizeBytes": 526683,
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-aarch64.rpm",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-aarch64.rpm",
+          "sha256": "e85ef98b46bfbab096dcd8d8314fa0be4d07a2b3ebf8616377c884f521f3cf22",
+          "sizeBytes": 526687,
           "platform": "linux-network",
           "format": "rpm",
           "architectures": "aarch64",
           "minimumSystem": "glibc 2.34, systemd"
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.tar.gz",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.tar.gz",
-          "sha256": "a8c6f6646273bf9b319ef6b599e4d1be15f19cfa15f3f3a6fa8374a8d885e148",
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-aarch64.tar.gz",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-aarch64.tar.gz",
+          "sha256": "ceb2f2f4c75e29127c8f96da70f0661d380dd8afb4d9e7300079d7b86b85d79e",
           "sizeBytes": 522878,
           "platform": "linux-network",
           "format": "tar",
@@ -123,29 +123,29 @@
           "minimumSystem": "glibc 2.34, systemd"
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.deb",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.deb",
-          "sha256": "9f50ea4af66e7e976066a88b53fd586dd6ae93c6fe23ac592418928ad9acd0ba",
-          "sizeBytes": 344696,
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-x86_64.deb",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-x86_64.deb",
+          "sha256": "6efe973956136550c2e1bff566bb2f58efab001bc9ed4004045b3a8ce1eb2bc0",
+          "sizeBytes": 344724,
           "platform": "linux-network",
           "format": "deb",
           "architectures": "x86_64",
           "minimumSystem": "glibc 2.34, systemd"
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.rpm",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.rpm",
-          "sha256": "b39650b8614e9ebb6efd8c04afcc49701930b4cc6276ab4d2350e5b6725fa44e",
-          "sizeBytes": 537940,
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-x86_64.rpm",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-x86_64.rpm",
+          "sha256": "16b546d934367be13848b497f491dc5256c3b27a7ff3d002027f410cbe0e55c4",
+          "sizeBytes": 537943,
           "platform": "linux-network",
           "format": "rpm",
           "architectures": "x86_64",
           "minimumSystem": "glibc 2.34, systemd"
         },
         {
-          "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.tar.gz",
-          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.tar.gz",
-          "sha256": "872944be3d8e56ee835a78f69d0e0a2727d613d8825ce0acdb0e0983c19bdd99",
+          "file": "processlama-network-service-2.0.0-beta.11-56-linux-x86_64.tar.gz",
+          "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.11-56/processlama-network-service-2.0.0-beta.11-56-linux-x86_64.tar.gz",
+          "sha256": "695a9bbd6ce88664d86b3a6e04b6210414e506d90bceca231236f65d9f7d479a",
           "sizeBytes": 535086,
           "platform": "linux-network",
           "format": "tar",
@@ -156,6 +156,159 @@
       "supersededByStable": false
     },
     "history": [
+      {
+        "version": "2.0.0-beta.10",
+        "build": 55,
+        "released": "2026-12-23",
+        "notesPath": "/download/ProcessLama-2.0.0-beta.10-55.html",
+        "channel": "beta",
+        "productName": "ProcessLama",
+        "artifacts": [
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.AppImage",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.AppImage",
+            "sha256": "f27ce21552d36986a7bde2be44a3640d380900c6265ee65683f25b9e44bad5a1",
+            "sizeBytes": 42859000,
+            "platform": "linux",
+            "format": "appimage",
+            "architectures": "x86_64",
+            "minimumSystem": "Linux",
+            "updateSignature": "UovJKi+g1gNexMQpDOhO4R2HQS2k+UaEd3Zhnog2/EO9fX76yVRS2laC7J+kCEyNcR6QtJ7+Qd6lCtUblY5OCw=="
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.deb",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.deb",
+            "sha256": "a4e42b695cc0cd331a348707aaa881d77f952e8d0c96e1522a33367262ad48ba",
+            "sizeBytes": 34164704,
+            "platform": "linux",
+            "format": "deb",
+            "architectures": "x86_64",
+            "minimumSystem": "Linux"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.pkg.tar.zst",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.pkg.tar.zst",
+            "sha256": "e470550bb975df53352c1fea5558117c43e25c5f62a5da27c87df427e852cff3",
+            "sizeBytes": 43625002,
+            "platform": "linux",
+            "format": "arch",
+            "architectures": "x86_64",
+            "minimumSystem": "Linux"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.rpm",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.rpm",
+            "sha256": "91736fd63edd2dc9e4662bf36bce39c65eb29e70a21381e87fa0984a9f7652aa",
+            "sizeBytes": 46620332,
+            "platform": "linux",
+            "format": "rpm",
+            "architectures": "x86_64",
+            "minimumSystem": "Linux"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-linux-x86_64.tar.gz",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-linux-x86_64.tar.gz",
+            "sha256": "66eecad8c096c2bceabd1d6bcd1c1dfe5102816881b0f8aeca6c1f3a8a274aef",
+            "sizeBytes": 46301220,
+            "platform": "linux",
+            "format": "tar",
+            "architectures": "x86_64",
+            "minimumSystem": "Linux"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-windows-x86_64.msi",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-windows-x86_64.msi",
+            "sha256": "e8480541e9cb22071a910e78d1ca58938ada1d3591f3200e6340eb1a021ead5f",
+            "sizeBytes": 51653530,
+            "platform": "windows",
+            "format": "msi",
+            "architectures": "x86_64",
+            "minimumSystem": "Windows 10 1809"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55-windows-x86_64.zip",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55-windows-x86_64.zip",
+            "sha256": "057515fbb90a542014744ea0c6224d30e7f4bb96203a5b4298e6d0e559b8496e",
+            "sizeBytes": 62094260,
+            "platform": "windows",
+            "format": "zip",
+            "architectures": "x86_64",
+            "minimumSystem": "Windows 10 1809"
+          },
+          {
+            "file": "ProcessLama-2.0.0-beta.10-55.dmg",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/ProcessLama-2.0.0-beta.10-55.dmg",
+            "sha256": "2dda4e6e93686e6acab031d967594eb96c19a0793027aeea4f543ca970982f64",
+            "sizeBytes": 76836659,
+            "platform": "macos",
+            "format": "dmg",
+            "architectures": "Apple Silicon & Intel",
+            "minimumSystem": "macOS 14.4",
+            "sparkleSignature": "Mu/xDeGV3BHXxbFk6gpKEk4gsWqaZnY9TVzoLmFKQVANZHd1kCui3fFZYdn0IMMCnkLCGK+6SFHU5mOhesCsAQ=="
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.deb",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.deb",
+            "sha256": "bd594510817483b46a942b9316f3a2077716488029f3eac93be12b3c27f01853",
+            "sizeBytes": 331994,
+            "platform": "linux-network",
+            "format": "deb",
+            "architectures": "aarch64",
+            "minimumSystem": "glibc 2.34, systemd"
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.rpm",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.rpm",
+            "sha256": "5641897d740cb4973cea38403f0b1f12d079b6d9804823cc2753e30321fedfae",
+            "sizeBytes": 526683,
+            "platform": "linux-network",
+            "format": "rpm",
+            "architectures": "aarch64",
+            "minimumSystem": "glibc 2.34, systemd"
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-aarch64.tar.gz",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-aarch64.tar.gz",
+            "sha256": "a8c6f6646273bf9b319ef6b599e4d1be15f19cfa15f3f3a6fa8374a8d885e148",
+            "sizeBytes": 522878,
+            "platform": "linux-network",
+            "format": "tar",
+            "architectures": "aarch64",
+            "minimumSystem": "glibc 2.34, systemd"
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.deb",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.deb",
+            "sha256": "9f50ea4af66e7e976066a88b53fd586dd6ae93c6fe23ac592418928ad9acd0ba",
+            "sizeBytes": 344696,
+            "platform": "linux-network",
+            "format": "deb",
+            "architectures": "x86_64",
+            "minimumSystem": "glibc 2.34, systemd"
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.rpm",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.rpm",
+            "sha256": "b39650b8614e9ebb6efd8c04afcc49701930b4cc6276ab4d2350e5b6725fa44e",
+            "sizeBytes": 537940,
+            "platform": "linux-network",
+            "format": "rpm",
+            "architectures": "x86_64",
+            "minimumSystem": "glibc 2.34, systemd"
+          },
+          {
+            "file": "processlama-network-service-2.0.0-beta.10-55-linux-x86_64.tar.gz",
+            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.10-55/processlama-network-service-2.0.0-beta.10-55-linux-x86_64.tar.gz",
+            "sha256": "872944be3d8e56ee835a78f69d0e0a2727d613d8825ce0acdb0e0983c19bdd99",
+            "sizeBytes": 535086,
+            "platform": "linux-network",
+            "format": "tar",
+            "architectures": "x86_64",
+            "minimumSystem": "glibc 2.34, systemd"
+          }
+        ],
+        "supersededByStable": false
+      },
       {
         "version": "2.0.0-beta.9",
         "build": 54,
@@ -607,159 +760,6 @@
             "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.7-52/processlama-network-service-2.0.0-beta.7-52-linux-x86_64.tar.gz",
             "sha256": "679b7046922e02afebcf0e8994d2276a2b7f15c86aeb50586b9d3715845ad7fe",
             "sizeBytes": 524644,
-            "platform": "linux-network",
-            "format": "tar",
-            "architectures": "x86_64",
-            "minimumSystem": "glibc 2.34, systemd"
-          }
-        ],
-        "supersededByStable": false
-      },
-      {
-        "version": "2.0.0-beta.6",
-        "build": 51,
-        "released": "2026-12-11",
-        "notesPath": "/download/ProcessLama-2.0.0-beta.6-51.html",
-        "channel": "beta",
-        "productName": "ProcessLama",
-        "artifacts": [
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-linux-x86_64.AppImage",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-linux-x86_64.AppImage",
-            "sha256": "e07cfd90bccc366b6b0c3b010e094b54ada7899172a12049e126880e9d5704af",
-            "sizeBytes": 40970744,
-            "platform": "linux",
-            "format": "appimage",
-            "architectures": "x86_64",
-            "minimumSystem": "Linux",
-            "updateSignature": "G9aBpSydumv/FqTGCQNt2Lxv9Ks/iMGst6CBBud2Q4EJmXXuOQAgjXLaerzBMo4guMoKSNhnL2hr7PMiERoIBg=="
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-linux-x86_64.deb",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-linux-x86_64.deb",
-            "sha256": "0b9a09dad8cb0dcdaa5aaf95f60c0695f9b2d966a3e57691cb1158f60e059c40",
-            "sizeBytes": 32630460,
-            "platform": "linux",
-            "format": "deb",
-            "architectures": "x86_64",
-            "minimumSystem": "Linux"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-linux-x86_64.pkg.tar.zst",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-linux-x86_64.pkg.tar.zst",
-            "sha256": "8d66845005692379d617cd1760bbd7c072e963f0c54e58930d87d9ae9c2e28f9",
-            "sizeBytes": 41661082,
-            "platform": "linux",
-            "format": "arch",
-            "architectures": "x86_64",
-            "minimumSystem": "Linux"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-linux-x86_64.rpm",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-linux-x86_64.rpm",
-            "sha256": "bd0cb80e1ba24e216e41241a902ded0782b8157b49dc388e52bfda729cebf702",
-            "sizeBytes": 44501102,
-            "platform": "linux",
-            "format": "rpm",
-            "architectures": "x86_64",
-            "minimumSystem": "Linux"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-linux-x86_64.tar.gz",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-linux-x86_64.tar.gz",
-            "sha256": "518a9c4e9d2d73d6ed9b5ab07f071cfc1dbd8d49d9583619bc30d25a58e4f357",
-            "sizeBytes": 44172628,
-            "platform": "linux",
-            "format": "tar",
-            "architectures": "x86_64",
-            "minimumSystem": "Linux"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-windows-x86_64.msi",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-windows-x86_64.msi",
-            "sha256": "1666ee42046de1a56e8e537096e93af4f83ec509feca2aac484dc14b65b4663a",
-            "sizeBytes": 49781618,
-            "platform": "windows",
-            "format": "msi",
-            "architectures": "x86_64",
-            "minimumSystem": "Windows 10 1809"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51-windows-x86_64.zip",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51-windows-x86_64.zip",
-            "sha256": "cd1a5ef09c96ad1b884557e5c60c700d6afc15fcfc8965d516338eb854d8f8a4",
-            "sizeBytes": 59799763,
-            "platform": "windows",
-            "format": "zip",
-            "architectures": "x86_64",
-            "minimumSystem": "Windows 10 1809"
-          },
-          {
-            "file": "ProcessLama-2.0.0-beta.6-51.dmg",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/ProcessLama-2.0.0-beta.6-51.dmg",
-            "sha256": "ff441a31d7c64b73f8382e307b2296e1c3c702b34d5da03169a37472f692ffe4",
-            "sizeBytes": 72808003,
-            "platform": "macos",
-            "format": "dmg",
-            "architectures": "Apple Silicon & Intel",
-            "minimumSystem": "macOS 14.0",
-            "sparkleSignature": "sdPS3emWl12+MbgfgYkWKLKM5ksP95RDPN+ExLqxhziSAuC3HIZaPbG/bL32QsvyGOC6z7uZi4/Ujyu63voZDQ=="
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-aarch64.deb",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-aarch64.deb",
-            "sha256": "11cf16fa9b706235ae2b5ccd3814edfb9c441cfd0520a41ad1085a18ec4b3410",
-            "sizeBytes": 330428,
-            "platform": "linux-network",
-            "format": "deb",
-            "architectures": "aarch64",
-            "minimumSystem": "glibc 2.34, systemd"
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-aarch64.rpm",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-aarch64.rpm",
-            "sha256": "0da6dacf69fabe0316a6e23e0f539282c993cfdcb671fc34338fa2fceb2add8c",
-            "sizeBytes": 517557,
-            "platform": "linux-network",
-            "format": "rpm",
-            "architectures": "aarch64",
-            "minimumSystem": "glibc 2.34, systemd"
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-aarch64.tar.gz",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-aarch64.tar.gz",
-            "sha256": "428478b024c0db74940f2d9a04e6e54f392ffb64525505f8e949c807314406eb",
-            "sizeBytes": 512149,
-            "platform": "linux-network",
-            "format": "tar",
-            "architectures": "aarch64",
-            "minimumSystem": "glibc 2.34, systemd"
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-x86_64.deb",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-x86_64.deb",
-            "sha256": "2c151c94620e007a7fd04a3fe74653792ba97c31039fb627a3165455ab5ebee3",
-            "sizeBytes": 343438,
-            "platform": "linux-network",
-            "format": "deb",
-            "architectures": "x86_64",
-            "minimumSystem": "glibc 2.34, systemd"
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-x86_64.rpm",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-x86_64.rpm",
-            "sha256": "4e867d86409526d3abcb1229d67d501d04dd720c109aaa97ce4c718a352a8aed",
-            "sizeBytes": 529412,
-            "platform": "linux-network",
-            "format": "rpm",
-            "architectures": "x86_64",
-            "minimumSystem": "glibc 2.34, systemd"
-          },
-          {
-            "file": "processlama-network-service-2.0.0-beta.6-51-linux-x86_64.tar.gz",
-            "downloadPath": "https://github.com/devmil/processlama/releases/download/v2.0.0-beta.6-51/processlama-network-service-2.0.0-beta.6-51-linux-x86_64.tar.gz",
-            "sha256": "d09367e077c64f583f706ea90fe6158d38eda8415024b575ef36aacce4a17d16",
-            "sizeBytes": 524638,
             "platform": "linux-network",
             "format": "tar",
             "architectures": "x86_64",
