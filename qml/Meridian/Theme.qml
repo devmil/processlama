@@ -28,6 +28,24 @@ QtObject {
     /// Multiplies type sizes: the platform's text scale (GTK's
     /// text-scaling-factor on Linux). Layout sizes stay put.
     property real textScale: 1
+    /// An app's semantic icon names for Lucide icons (`fetch` →
+    /// `arrow-down-to-line`), as Flutter's `MeridianTheme.resolve(icons:)`.
+    property var iconAliases: ({})
+    /// The text editing menu's labels (MeridianTextMenu), localized by the app.
+    property var textMenuLabels: ({
+        cut: "Cut",
+        copy: "Copy",
+        paste: "Paste",
+        selectAll: "Select All",
+        addToDictionary: "Add to Dictionary",
+        ignoreSpelling: "Ignore"
+    })
+    /// Optional platform spell-check bridge shared by MeridianTextField,
+    /// MeridianTextArea and MeridianSpellCheck. When null, spellcheck is off.
+    property var spellChecker: null
+    /// Optional BCP-47 / POSIX language tag (e.g. "en_US", "de_DE"). Empty uses
+    /// the platform default.
+    property string spellCheckLanguage: ""
 
     readonly property var brandInfo: Tokens.brands[brand] ?? Tokens.brands[Tokens.brandIds[0]]
     readonly property bool dark: mode === Theme.Dark || (mode === Theme.System && systemDark)
@@ -103,6 +121,36 @@ QtObject {
         if (Qt.colorEqual(surface, colors.accent))
             return brighten(colors.accent, colors.inkOnAccent)
         return pressed(blend(onGround ? colors.ground : colors.pane, surface, 1))
+    }
+
+    /// Escapes `text` for a Qt rich text label.
+    function escapeHtml(text) {
+        return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    }
+
+    /// `text` as Qt styled text (which still elides) with the
+    /// case-insensitive occurrences of `query` set in `color`, bold and
+    /// underlined (Flutter's `text.match`). Text whose lower case changes
+    /// length stays plain.
+    function highlightMatches(text, query, color) {
+        const source = String(text)
+        const lowerText = source.toLowerCase()
+        const lowerQuery = String(query).toLowerCase()
+        if (lowerQuery.length === 0 || lowerText.length !== source.length || lowerQuery.length !== String(query).length)
+            return escapeHtml(source)
+        const open = "<font color=\"" + color + "\"><b><u>"
+        let out = ""
+        let offset = 0
+        while (offset < source.length) {
+            const index = lowerText.indexOf(lowerQuery, offset)
+            if (index < 0)
+                break
+            out += escapeHtml(source.slice(offset, index)) + open
+                + escapeHtml(source.slice(index, index + lowerQuery.length)) + "</u></b></font>"
+            offset = index + lowerQuery.length
+        }
+        return out + escapeHtml(source.slice(offset))
     }
 
     function _densityFor(name) {

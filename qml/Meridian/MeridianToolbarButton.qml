@@ -12,13 +12,19 @@ Item {
     property string text
     property string iconName
     property bool selected: false
+    /// A shared indicator (a toolbar's selection glide) paints the selected
+    /// fill; the button's own rest fill stays clear.
+    property bool glided: false
     property bool showLabel: true
     property string tooltip
     property string disabledReason
     property string menuLabel: "Show menu"
     property MeridianMenu menu: null
     property int badge: 0
+    property int badgeTone: MeridianCount.Accent
     property int nudgeDirection: 0
+    /// A MeridianNudge direction the icon moves on each click.
+    property int nudge: MeridianNudge.None
 
     signal clicked()
 
@@ -42,9 +48,12 @@ Item {
         Accessible.checkable: root.selected
         onClicked: {
             if (root.nudgeDirection !== 0)
-                nudge.restart()
+                nudgeMotion.restart()
+            nudger.play()
             root.clicked()
         }
+
+        MeridianNudge { id: nudger; direction: root.nudge }
 
         scale: down ? Motion.pressScale : 1
         Behavior on scale {
@@ -61,29 +70,38 @@ Item {
                                : (root.disabledReason.length > 0 ? root.disabledReason : root.tooltip.length > 0 ? root.tooltip : root.text)
         }
 
-        contentItem: Column {
-            id: content
-            spacing: Metrics.toolbarLabelGap
-            topPadding: (face.height - implicitHeight) / 2
-            MeridianIcon {
-                id: glyph
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: root.iconName
-                iconSize: MeridianIcon.Toolbar
-                color: root.enabled ? Theme.colors.ink : Theme.colors.inkFaint
-                transform: Translate { id: shift }
-            }
-            MeridianText {
-                visible: root.showLabel
-                anchors.horizontalCenter: parent.horizontalCenter
-                role: MeridianText.Caption
-                text: root.text.replace("…", "")
-                color: !root.enabled ? Theme.colors.inkFaint
-                     : face.hovered || face.down ? Theme.colors.ink : Theme.colors.inkMuted
+        // Centred in the face. (A Column's implicitHeight includes its own
+        // topPadding, so padding it by the leftover height feeds back and
+        // left the icon above the centre of the selected fill.)
+        contentItem: Item {
+            implicitWidth: content.implicitWidth
+            implicitHeight: content.implicitHeight
+            Column {
+                id: content
+                anchors.centerIn: parent
+                spacing: Metrics.toolbarLabelGap
+                MeridianIcon {
+                    id: glyph
+                    objectName: "toolbarGlyph"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: root.iconName
+                    iconSize: MeridianIcon.Toolbar
+                    color: root.enabled ? Theme.colors.ink : Theme.colors.inkFaint
+                    rotation: nudger.angle
+                    transform: Translate { id: shift; x: nudger.xOffset; y: nudger.yOffset }
+                }
+                MeridianText {
+                    visible: root.showLabel
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    role: MeridianText.Caption
+                    text: root.text.replace("…", "")
+                    color: !root.enabled ? Theme.colors.inkFaint
+                         : face.hovered || face.down ? Theme.colors.ink : Theme.colors.inkMuted
+                }
             }
         }
         SequentialAnimation {
-            id: nudge
+            id: nudgeMotion
             NumberAnimation { target: shift; property: "x"; to: root.nudgeDirection * Motion.nudgeDistance; duration: Motion.nudge }
             NumberAnimation { target: shift; property: "x"; to: 0; duration: Motion.snappy.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.snappy.curve }
         }
@@ -93,7 +111,7 @@ Item {
                 id: fill
                 anchors.fill: parent
                 radius: root.radius
-                readonly property color rest: root.selected ? Theme.colors.accentSoft : Theme.clear(Theme.colors.groundHover)
+                readonly property color rest: root.selected && !root.glided ? Theme.colors.accentSoft : Theme.clear(Theme.colors.groundHover)
                 readonly property color hover: root.selected ? Theme.pressed(Theme.colors.accentSoft) : Theme.colors.groundHover
                 color: !face.enabled ? rest : face.down ? Theme.pressed(hover) : face.hovered ? hover : rest
                 Behavior on color { ColorAnimation { duration: Motion.hoverFor(face.hovered || face.down) } }
@@ -108,6 +126,7 @@ Item {
             }
             MeridianBadgeDot {
                 count: root.badge
+                tone: root.badgeTone
                 anchors.right: parent.right
                 anchors.rightMargin: -Metrics.toolbarBadgeRight
                 y: Metrics.toolbarBadgeTop

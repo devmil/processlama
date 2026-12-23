@@ -42,7 +42,9 @@ T.Dialog {
     width: Math.min(preferredWidth, (parent ? parent.width : preferredWidth) - 2 * Theme.space.s6)
     height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) * 0.85)
     padding: pad
-    topPadding: pad
+    // Under a title the body starts `space-4` below it (Flutter:
+    // MeridianDialog), not a full padding plus the footer spacing.
+    topPadding: implicitHeaderHeight > 0 ? Theme.space.s4 - spacing : pad
     spacing: Theme.space.s6
 
 
@@ -55,6 +57,12 @@ T.Dialog {
     }
 
     onRejectCountChanged: shake.restart()
+
+    // Enter and Escape reach the body only while focus is inside the dialog.
+    // An opened dialog whose content took no focus (no field, no focused
+    // button) leaves it on the popup itself, where Enter would do nothing:
+    // give it to the body then. A field or button the dialog focused keeps it.
+    onOpened: dialogBody.takeFocusUnlessInside()
 
     T.Overlay.modal: Rectangle {
         color: Theme.colors.scrim
@@ -112,12 +120,21 @@ T.Dialog {
 
     contentItem: Flickable {
         id: dialogBody
+        function takeFocusUnlessInside() {
+            const focused = Window.activeFocusItem
+            let item = focused
+            while (item && item !== parent)
+                item = item.parent
+            if (!item || focused === parent)
+                forceActiveFocus()
+        }
         MeridianWheelScroll { flickable: dialogBody }
         Accessible.role: Accessible.Dialog
         Accessible.name: control.title
         implicitWidth: column.implicitWidth
         implicitHeight: column.implicitHeight
         contentWidth: width
+        // The description sits `space-5` above the body.
         contentHeight: column.height
         clip: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
@@ -126,7 +143,7 @@ T.Dialog {
             // The popup's width, not the content item's: that one follows
             // its children and would collapse to zero.
             width: control.availableWidth
-            spacing: control.spacing
+            spacing: Theme.space.s5
             MeridianText {
                 width: parent.width
                 visible: control.description.length > 0

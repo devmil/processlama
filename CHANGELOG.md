@@ -4,6 +4,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ## [Unreleased Stable]
 
+### Fixed
+
+- Inspector tabs no longer paint the keyboard focus ring when clicked with the mouse (updated vendored Meridian QML to `bc3ad83`).
+
 ### Changed
 
 - Process trees with circular parent links now open without hanging. Saving remote snapshots reads cached icons in the background. The domain breaks each cycle at the lowest process identity. Snapshot imports no longer clear pending live icon requests.
@@ -221,6 +225,10 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   process tree instead of looking like another copy of the parent app bundle.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Inspector tabs no longer paint the keyboard focus ring when clicked with the mouse (updated vendored Meridian QML to `bc3ad83`).
 
 ### Changed
 

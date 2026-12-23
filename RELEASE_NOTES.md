@@ -2,6 +2,10 @@
 
 ## [Unreleased Stable]
 
+### Fixed
+
+- Clicking an inspector tab no longer shows a focus outline around the selected tab.
+
 ### Changed
 
 - Process trees with circular parent links now open without hanging. Saving remote snapshots reads cached icons in the background.
@@ -163,6 +167,10 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Clicking an inspector tab no longer shows a focus outline around the selected tab.
 
 ### Changed
 
