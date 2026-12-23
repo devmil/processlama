@@ -355,52 +355,85 @@ fn hidden_and_resizing_sessions_change_cadence() {
     assert_eq!(calls.borrow().cadences.last(), Some(&Cadence::Paused));
 }
 
-#[test]
-fn an_unfocused_or_hidden_window_slows_sampling_down() {
-    let (mut session, calls) = session(HostOperatingSystem::Linux);
-    session.set_window_activity(WindowActivity::Unfocused, 0);
-    assert_eq!(
-        calls.borrow().cadences.last(),
-        Some(&Cadence::Background(UNFOCUSED_REFRESH_MS))
-    );
-    session.set_window_activity(WindowActivity::Hidden, 0);
-    assert_eq!(
-        calls.borrow().cadences.last(),
-        Some(&Cadence::Background(HIDDEN_REFRESH_MS))
-    );
-    let samples = calls.borrow().samples;
-    session.set_window_activity(WindowActivity::Focused, 0);
-    assert_eq!(calls.borrow().cadences.last(), Some(&Cadence::Live(1000)));
-    // Regaining the focus samples at once instead of after the slow interval.
-    assert_eq!(calls.borrow().samples, samples + 1);
+/// The first process's published CPU and how many samples its chart shows.
+fn published(session: &ProcessSession) -> (f64, usize) {
+    let row = &session.tree().rows[0];
+    (row.record.cpu_usage, row.cpu_history.len())
+}
+
+fn sample(cpu: f64) -> Arc<ProcessSnapshot> {
+    snapshot(vec![record(1, 0, "init", cpu)])
 }
 
 #[test]
-fn a_slower_polling_interval_is_kept_while_unfocused() {
+fn the_window_state_never_changes_the_sampling_cadence() {
     let (mut session, calls) = session(HostOperatingSystem::Linux);
-    let settings = AppSettings {
-        polling_interval_ms: 8000,
-        ..AppSettings::default()
-    };
-    session.on_settings_changed(&settings, 0);
-    session.set_window_activity(WindowActivity::Unfocused, 0);
-    assert_eq!(
-        calls.borrow().cadences.last(),
-        Some(&Cadence::Background(8000))
-    );
+    let (cadences, samples) = (calls.borrow().cadences.len(), calls.borrow().samples);
+    for activity in [
+        WindowActivity::Unfocused,
+        WindowActivity::Hidden,
+        WindowActivity::Focused,
+    ] {
+        session.set_window_activity(activity, 0);
+    }
+    assert_eq!(calls.borrow().cadences.len(), cadences);
+    // An extra sample would be an unevenly spaced bar.
+    assert_eq!(calls.borrow().samples, samples);
 }
 
 #[test]
-fn background_tabs_and_paused_tabs_respect_the_window_floor() {
-    let (mut session, calls) = session(HostOperatingSystem::Linux);
-    session.set_active(false, 0);
-    session.set_window_activity(WindowActivity::Hidden, 0);
-    assert_eq!(
-        calls.borrow().cadences.last(),
-        Some(&Cadence::Background(HIDDEN_REFRESH_MS))
-    );
-    session.set_background_cadence(Cadence::Paused);
-    assert_eq!(calls.borrow().cadences.last(), Some(&Cadence::Paused));
+fn an_unfocused_window_records_every_sample_and_publishes_some() {
+    let (mut session, _calls) = session(HostOperatingSystem::Linux);
+    session.set_detail_visible(false, 0);
+    session.on_sample(sample(1.0), 1000);
+    session.set_window_activity(WindowActivity::Unfocused, 1500);
+    session.take_changes();
+    for second in 2..=5 {
+        session.on_sample(sample(f64::from(second)), second as u64 * 1000);
+    }
+    assert!(!session.take_changes().tree);
+    assert_eq!(published(&session), (1.0, 1));
+    assert_eq!(session.next_deadline(), Some(1000 + UNFOCUSED_PUBLISH_MS));
+    session.on_time(6000);
+    assert!(session.take_changes().tree);
+    assert_eq!(published(&session), (5.0, 5));
+    assert_eq!(session.next_deadline(), None);
+}
+
+#[test]
+fn a_hidden_window_publishes_nothing_until_it_shows_again() {
+    let (mut session, _calls) = session(HostOperatingSystem::Linux);
+    session.on_sample(sample(1.0), 1000);
+    session.set_window_activity(WindowActivity::Hidden, 1500);
+    assert_eq!(session.next_deadline(), None);
+    session.take_changes();
+    for second in 2..=30 {
+        session.on_sample(sample(f64::from(second)), second as u64 * 1000);
+    }
+    assert!(!session.take_changes().tree);
+    assert_eq!(session.next_deadline(), None);
+    session.set_window_activity(WindowActivity::Unfocused, 30_500);
+    assert!(session.take_changes().tree);
+    assert_eq!(published(&session), (30.0, 30));
+}
+
+#[test]
+fn regaining_the_focus_publishes_the_recorded_samples_at_once() {
+    let (mut session, _calls) = session(HostOperatingSystem::Linux);
+    session.on_sample(sample(1.0), 1000);
+    session.set_window_activity(WindowActivity::Unfocused, 1500);
+    session.on_sample(sample(2.0), 2000);
+    session.set_window_activity(WindowActivity::Focused, 2100);
+    assert_eq!(published(&session), (2.0, 2));
+}
+
+#[test]
+fn a_loaded_snapshot_shows_while_unfocused() {
+    let (mut session, _calls) = session(HostOperatingSystem::Linux);
+    session.on_sample(sample(1.0), 1000);
+    session.set_window_activity(WindowActivity::Hidden, 1100);
+    session.load_snapshot("a.json".into(), sample(42.0), 1200);
+    assert_eq!(published(&session).0, 42.0);
 }
 
 #[test]
@@ -443,10 +476,7 @@ fn detail_is_fetched_only_while_an_inspector_page_shows_it() {
 fn an_unfocused_window_refreshes_detail_at_the_slow_interval() {
     let (mut session, _calls) = session(HostOperatingSystem::Linux);
     session.set_window_activity(WindowActivity::Unfocused, 100);
-    assert_eq!(
-        session.next_deadline(),
-        Some(100 + u64::from(UNFOCUSED_REFRESH_MS))
-    );
+    assert_eq!(session.next_deadline(), Some(100 + UNFOCUSED_PUBLISH_MS));
 }
 
 #[test]

@@ -16,6 +16,7 @@ HistoryChart 1.0 HistoryChart.qml
 Inspector 1.0 Inspector.qml
 InspectorStrip 1.0 InspectorStrip.qml
 LinuxResizeEdges 1.0 LinuxResizeEdges.qml
+NetworkSetupCard 1.0 NetworkSetupCard.qml
 PaneToggle 1.0 PaneToggle.qml
 PreferencesDialog 1.0 PreferencesDialog.qml
 ProcessIcon 1.0 ProcessIcon.qml

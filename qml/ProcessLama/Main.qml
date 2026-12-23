@@ -120,8 +120,8 @@ Window {
 
     onClosing: app.flushSettings()
 
-    // Sampling slows down while another window has the focus or this one is
-    // minimized, and detail is fetched only for inspector pages that show it.
+    // The window updates less often while another one has the focus and not at
+    // all while it is minimized (sampling goes on), and detail is fetched only for inspector pages that show it.
     readonly property string windowActivity:
         !visible || visibility === Window.Minimized || visibility === Window.Hidden ? "hidden"
         : active ? "focused" : "unfocused"

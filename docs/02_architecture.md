@@ -59,6 +59,9 @@ bridge objects, one borrow at a time.
 - `AppCore` keeps one `ProcessSession` per tab. Local is always first and cannot be
   closed. Hidden sessions keep their selection, expansion, freeze and pins and sample at
   the background cadence (5 s by default for remote tabs).
+- The window's focus never changes a cadence: histories count samples. While another window
+  has the focus a session records every sample but publishes at most every 5 s, and a hidden
+  window publishes nothing until it shows again.
 - A `ProcessSession` consumes samples from one `SessionSource` and never polls. Sources
   report their phase (connecting, live, stale, failed) and `HostCapabilities`; features
   of a remote tab come from the helper's hello, never from the local platform.

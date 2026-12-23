@@ -6,6 +6,8 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 
 ### Fixed
 
+- Linux AppImage: installing the network service copies the installer to a private temporary folder first, because root cannot read the AppImage's FUSE mount.
+- The unavailable Network tile of a remote tab no longer offers to install the service on the local computer.
 - Inspector tabs no longer paint the keyboard focus ring when clicked with the mouse (updated vendored Meridian QML to `bc3ad83`).
 
 ### Changed
@@ -15,13 +17,15 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
 - Build with Qt 6.12.1 LTS (from 6.11.2) on Linux, macOS and Windows. Qt 6.12.1 requires macOS 14.4, so the app's `LSMinimumSystemVersion`, `MACOSX_DEPLOYMENT_TARGET`, the Sparkle appcast `minimumSystemVersion` and the release metadata now say macOS 14.4 (the macOS remote helpers keep macOS 13). Linux keeps its glibc 2.35 floor; Qt 6.12 is the last Qt release for Windows 10.
 - Linux: every file picker (Open snapshot, Export snapshot, Save diagnostics) now calls the XDG desktop portal's `org.freedesktop.portal.FileChooser` directly (`OpenFile`/`SaveFile` over pure-Rust zbus in `infra-platform`, with the title, name filter, suggested file name and Documents folder), so it shows the desktop's own chooser even when the bundled Qt runtime has no matching platform theme. The new `FilePicker` use case allows one request per picker, delivers exactly one result (selected, cancelled, failed or unavailable) on the GUI thread, closes open requests on shutdown and drops late results. Qt's dialog opens only when no portal answers; macOS and Windows keep Qt's native dialogs.
 - Improved German UI translations in `l10n/app_de.arb` and regenerated `qml/ProcessLama/L10n.qml`: replaced literal "Baum-*" metric labels with "Gesamt-*" (`Gesamt-CPU`, `Gesamt-GPU`, `Gesamt-RSS`, `Gesamt-Netz ein/aus`, `Gesamt-Lesen/Schreiben`, and `Gesamt` in the inspector scope toggle), refined awkward network, storage, subtree, diagnostics, and remote-host phrasing, and standardized German ellipsis spacing.
-- Save battery in the background: while another window has the focus, ProcessLama samples every 5 s (or at the polling interval when it is slower), and every 10 s while it is minimized or hidden; regaining the focus samples at once. Background remote tabs follow the same floor, and the Linux network service check runs every 30 s instead of 3 s. Preferences › Process tree › In the background turns this off. The inspector now fetches process detail (open files, sockets, threads, security) only while its Details, Threads or Files & Sockets page is shown, not every 2 s on Overview and Network. In our offscreen Linux measurement at the default 1 s interval, ProcessLama used about 7.5% of one core while focused, 2.4% while unfocused and 1.4% while minimized.
+- Save battery in the background: while another window has the focus, ProcessLama updates the window every 5 s (or at the polling interval when it is slower), and not at all while it is minimized or hidden; showing or focusing it again publishes the newest data at once. Sampling keeps its interval in every state, so the history charts have the same time scale whichever window had the focus. The Linux network service check runs every 30 s instead of 3 s. Preferences › Process tree › In the background turns this off. The inspector now fetches process detail (open files, sockets, threads, security) only while its Details, Threads or Files & Sockets page is shown, not every 2 s on Overview and Network. In our offscreen Linux measurement at the default 1 s interval with about 420 processes, ProcessLama used about 3.4% of one core while focused, 2.5% while unfocused and 2.2% while hidden; nearly all of the remainder is sampling.
 - Linux samples cost about half as much: processtree now caches which process owns each socket instead of reading every process's `/proc/<pid>/fd` links on every sample (about 34 ms → 18 ms per sample with 430 processes). New listening ports still show on the next sample; a new outgoing connection's port can take up to 5 s to appear. Focused at the default 1 s interval, ProcessLama now uses about 6.4% of one core in our offscreen measurement, down from about 7.5%. The remote helper keeps compatibility version 3.
 - History chart bars are separated again by a one-pixel gap. Bars sit on a pitch of whole device pixels, so every bar and every gap has the same width at any display scale (the spare width stays empty on the left); the earlier 70% bars on fractional slots rounded into uneven gaps.
 - Rebuilt the desktop application with Rust and Qt Quick (QML) instead of Flutter. The process session, tabs, snapshots, settings, updates and the remote host client (SSH channel, scripts and telemetry decoding) moved into Rust crates behind ports; the UI uses the Meridian QML library (Meridian 2.1.0) with the same layout, interactions and motion. Idle CPU on Linux drops from about 18% to about 10% of one core in our measurement. Settings, snapshots, remote host profiles and the remote icon cache keep their locations; settings from Flutter builds are imported on first launch. Linux packages carry an application-private Qt runtime, and Arch Linux (including Omarchy) gets its own package. Linux follows the desktop's GTK text scaling. Third-party input method plugins such as fcitx5 are not bundled; Qt's compose and IBus input contexts are.
 - Build with Flutter 3.47.9 and the stock Linux engine (Meridian 2.0.3). Flutter 3.50's Wayland renderer showed black frames and black edges while a window was resized, and the pinned custom engine only patched that renderer. 3.47.9 keeps the eMudhra certificate fix from 3.47.8.
 
 ### Added
+
+- Linux: while the network service is missing or stopped, the inspector shows a setup card in place of the network chart (Overview and Network) that installs the service directly after the system's authorization prompt. Repeated clicks during an installation are ignored, and availability is checked again a second after it finishes.
 
 - The sidebar and the inspector collapse to narrow strips with the same toggle at the top of each pane (Ctrl+B and Ctrl+I). The collapsed sidebar is an icon rail of pinned processes, the live system, snapshots and saved filters, with tooltips and context menus; the collapsed inspector is a 56 px summary island with the selection's avatar and PID, CPU, memory, GPU, network and storage values with short trends, and the process name down its spine; a click on it expands the inspector. The toolbar's Inspector button moved into the inspector. Both states persist (`sidebar_collapsed`, `inspector_collapsed` in settings), and the expanded and collapsed inspector share the Tree/Process scope.
 
@@ -225,6 +229,19 @@ All notable changes to ProcessLama, formerly Mimameidr are documented here.
   process tree instead of looking like another copy of the parent app bundle.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Linux AppImage: installing the network service copies the installer to a private temporary folder first, because root cannot read the AppImage's FUSE mount.
+- The unavailable Network tile of a remote tab no longer offers to install the service on the local computer.
+
+### Changed
+
+- History charts keep an even time scale: sampling stays at the polling interval while another window has the focus or ProcessLama is minimized, instead of slowing to 5 s and 10 s. Only window updates slow down: every 5 s while unfocused, none while minimized or hidden, with the newest data published at once on return. In our offscreen Linux measurement at 1 s with about 420 processes this uses about 2.5% of one core unfocused (0.7% before) and 2.2% hidden (0.4% before); focused stays at 3.4%.
+
+### Added
+
+- Linux: while the network service is missing or stopped, the inspector shows a setup card in place of the network chart (Overview and Network) that installs the service directly after the system's authorization prompt. Repeated clicks during an installation are ignored, and availability is checked again a second after it finishes.
 
 ## [2.0.0-beta.10] - 2026-12-23
 
