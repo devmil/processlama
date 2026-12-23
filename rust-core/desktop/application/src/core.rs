@@ -25,6 +25,8 @@ use std::sync::Arc;
 
 /// How long drag-driven settings wait before they are written.
 pub const SETTINGS_PERSIST_DEBOUNCE_MS: u64 = 400;
+/// How soon it is checked again after an installation started the service.
+pub const NETWORK_INSTALLED_CHECK_MS: u64 = 1000;
 /// How often the Linux network service availability is checked.
 pub const NETWORK_AVAILABILITY_INTERVAL_MS: u64 = 3000;
 /// How often it is checked while the window is unfocused or hidden.
@@ -167,6 +169,7 @@ pub struct AppCore {
     pub(crate) remote: RemoteHosts,
     pub(crate) icons: IconService,
     pub(crate) network_available: bool,
+    installing_network: bool,
     pub(crate) next_network_check: Option<u64>,
     pub(crate) window_activity: WindowActivity,
     pub(crate) inspector_detail_visible: bool,
@@ -195,6 +198,7 @@ impl AppCore {
             remote: RemoteHosts::default(),
             icons: IconService::default(),
             network_available: true,
+            installing_network: false,
             next_network_check: None,
             window_activity: WindowActivity::Focused,
             inspector_detail_visible: true,
@@ -277,6 +281,11 @@ impl AppCore {
 
     pub fn network_available(&self) -> bool {
         self.network_available
+    }
+
+    /// Whether the service is being installed, authorization included.
+    pub fn installing_network(&self) -> bool {
+        self.installing_network
     }
 
     pub fn network_supported(&self) -> bool {
@@ -523,25 +532,30 @@ impl AppCore {
                     });
                 }
             }
-            CoreEvent::NetworkInstalled(result) => match result {
-                Ok(()) => {
-                    self.toast("networkTelemetryInstalled", vec![], ToastTone::Success);
-                    self.check_network_availability();
+            CoreEvent::NetworkInstalled(result) => {
+                self.set_installing_network(false);
+                match result {
+                    Ok(()) => {
+                        self.toast("networkTelemetryInstalled", vec![], ToastTone::Success);
+                        self.check_network_availability();
+                        // The service may need a moment to publish its first counters.
+                        self.next_network_check = Some(self.now() + NETWORK_INSTALLED_CHECK_MS);
+                    }
+                    Err(failure) => {
+                        use crate::ports::NetworkSetupFailure::{
+                            AuthorizationCancelled, AuthorizationUnavailable, InstallFailed,
+                            InstallerMissing,
+                        };
+                        let key = match failure {
+                            InstallerMissing => "networkTelemetryInstallerMissing",
+                            AuthorizationUnavailable => "networkTelemetryAuthorizationUnavailable",
+                            AuthorizationCancelled => "networkTelemetryAuthorizationCancelled",
+                            InstallFailed => "networkTelemetryInstallFailed",
+                        };
+                        self.toast(key, vec![], ToastTone::Error);
+                    }
                 }
-                Err(failure) => {
-                    use crate::ports::NetworkSetupFailure::{
-                        AuthorizationCancelled, AuthorizationUnavailable, InstallFailed,
-                        InstallerMissing,
-                    };
-                    let key = match failure {
-                        InstallerMissing => "networkTelemetryInstallerMissing",
-                        AuthorizationUnavailable => "networkTelemetryAuthorizationUnavailable",
-                        AuthorizationCancelled => "networkTelemetryAuthorizationCancelled",
-                        InstallFailed => "networkTelemetryInstallFailed",
-                    };
-                    self.toast(key, vec![], ToastTone::Error);
-                }
-            },
+            }
             CoreEvent::Remote(event) => self.handle_remote_event(event),
             CoreEvent::FileChosen { request, outcome } => {
                 if let Some(choice) = self.file_picker.finish(request, outcome) {
@@ -740,6 +754,10 @@ impl AppCore {
             },
             Command::RefreshNetworkAvailability => self.check_network_availability(),
             Command::InstallNetworkTelemetry => {
+                if self.installing_network {
+                    return;
+                }
+                self.set_installing_network(true);
                 let network = Arc::clone(&self.ports.network);
                 let sink = self.sink();
                 self.spawn(move || {
@@ -747,6 +765,14 @@ impl AppCore {
                 });
             }
         }
+    }
+
+    fn set_installing_network(&mut self, installing: bool) {
+        self.installing_network = installing;
+        self.mark(CoreChanges {
+            network: true,
+            ..CoreChanges::default()
+        });
     }
 
     // Settings
@@ -1071,8 +1097,8 @@ impl AppCore {
         self.emit(UiEvent::UpdateInstalled { ok });
     }
 
-    /// Slows sampling and polling down while the window is unfocused or
-    /// hidden, and catches up when it regains the focus.
+    /// Slows publishing and the service check down while the window is
+    /// unfocused or hidden, and catches up when it regains the focus.
     fn set_window_activity(&mut self, activity: WindowActivity, now: u64) {
         if self.window_activity == activity {
             return;

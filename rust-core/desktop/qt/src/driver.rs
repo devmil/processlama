@@ -140,6 +140,7 @@ impl Driver {
             let mut platform = self.platform.clone();
             platform["updateSupported"] = json!(self.core.update_supported());
             platform["networkSupported"] = json!(self.core.network_supported());
+            platform["networkInstalling"] = json!(self.core.installing_network());
             platform["desktopFileChooser"] = json!(self.core.file_chooser_supported());
             if state.platform != platform
                 || state.network_available != self.core.network_available()

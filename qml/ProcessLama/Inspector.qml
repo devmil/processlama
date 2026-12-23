@@ -18,28 +18,6 @@ MeridianIsland {
     readonly property int tab: Store.inspectorTab
     readonly property bool treeScope: Store.inspectorTreeScope
 
-    // The network banner: install the local service, or copy a remote host's
-    // install command and read the guide.
-    readonly property var networkHint: {
-        const remote = session.remote
-        if (remote) {
-            return {
-                title: L10n.t("networkTelemetryUnavailable"),
-                message: remote.installable ? L10n.t("remoteCapabilityNetworkMissing") : L10n.t("remoteCapabilityNetworkUnsupported"),
-                action: remote.installable ? L10n.t("remoteCapabilityCopyInstallCommand") : "",
-                run: () => inspector.app.copyNetworkInstallCommand(remote.profileId),
-                guide: true
-            }
-        }
-        return {
-            title: L10n.t("networkTelemetryUnavailable"),
-            message: L10n.t("networkTelemetryUnavailableDescription"),
-            action: L10n.t("installNetworkTelemetry"),
-            run: () => Store.actions.installNetworkTelemetry(),
-            guide: false
-        }
-    }
-
     function portList(values) {
         if (values === undefined || values === null)
             return L10n.t("portsNotReported")
@@ -334,27 +312,6 @@ MeridianIsland {
         HoverHandler { enabled: tile.actionable; cursorShape: Qt.PointingHandCursor }
     }
 
-    component NetworkBanner: MeridianBanner {
-        width: parent ? parent.width : 0
-        tone: MeridianBanner.Attention
-        iconName: "shield-alert"
-        title: inspector.networkHint.title
-        message: inspector.networkHint.message
-        MeridianButton {
-            visible: inspector.networkHint.action.length > 0
-            text: inspector.networkHint.action
-            controlSize: MeridianButton.Small
-            onClicked: inspector.networkHint.run()
-        }
-        MeridianButton {
-            visible: inspector.networkHint.guide
-            text: L10n.t("remoteHostSetupGuide")
-            controlSize: MeridianButton.Small
-            variant: MeridianButton.Quiet
-            onClicked: Store.actions.openSetupGuide()
-        }
-    }
-
     Component {
         id: overviewPage
         Column {
@@ -385,7 +342,7 @@ MeridianIsland {
                     { label: L10n.t("overviewMemory"), value: Format.bytes(rss) },
                     { label: L10n.t("columnGpu"), value: Format.percent(gpu) },
                     { label: L10n.t("tabNetwork"), value: inspector.networkUnavailable ? L10n.t("metricUnavailable") : Format.rate(netIn + netOut),
-                      actionable: inspector.networkUnavailable },
+                      actionable: inspector.networkUnavailable && !inspector.session.isRemote },
                     { label: L10n.t("overviewStorage"), value: storageAvailable ? Format.rate(storageRead + storageWrite) : L10n.t("metricUnavailable") }
                 ]
                 if (useTree)
@@ -467,6 +424,7 @@ MeridianIsland {
                     scaleMax: inspector.sampleMax(overviewContent.gpuHistory, overviewContent.gpu)
                     formatValue: v => Format.percent(v)
                 }
+                NetworkSetupCard { visible: inspector.networkUnavailable }
                 HistoryChart {
                     visible: !inspector.networkUnavailable
                     diverging: true
@@ -563,8 +521,6 @@ MeridianIsland {
             readonly property var h: inspector.histories ?? ({})
             readonly property bool unavailable: inspector.networkUnavailable
             readonly property string na: L10n.t("metricUnavailable")
-            NetworkBanner { visible: parent.unavailable }
-            Item { visible: parent.unavailable; width: 1; height: Theme.space.s5 }
             PropertyRows {
                 width: parent.width
                 properties: [
@@ -574,7 +530,8 @@ MeridianIsland {
                     { label: L10n.t("totalOut"), value: parent.unavailable ? parent.na : Format.bytes(parent.p.totalNetOut), monospace: true }
                 ]
             }
-            Item { visible: chart.visible; width: 1; height: Theme.space.s7 }
+            Item { visible: chart.visible || parent.unavailable; width: 1; height: Theme.space.s7 }
+            NetworkSetupCard { visible: parent.unavailable }
             HistoryChart {
                 id: chart
                 readonly property var row: inspector.row

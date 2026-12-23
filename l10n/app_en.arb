@@ -551,9 +551,9 @@
 
   "reduceBackgroundRefresh": "Save energy in the background",
   "@reduceBackgroundRefresh": {
-    "description": "Setting label: refresh less often while the window is not focused."
+    "description": "Setting label: update the window less often while the window is not focused."
   },
-  "reduceBackgroundRefreshDescription": "Refreshes every 5 s while another window has the focus and every 10 s while ProcessLama is minimized.",
+  "reduceBackgroundRefreshDescription": "Updates the window every 5 s while another window has the focus and pauses updates while ProcessLama is minimized. Histories keep recording at the polling interval.",
   "@reduceBackgroundRefreshDescription": {
     "description": "Explains the background refresh setting."
   },
@@ -1195,7 +1195,8 @@
   "installNetworkTelemetry": "Install network telemetry…",
   "networkTelemetryInstallDescription": "Linux network activity needs a system service. Installing or repairing it requires administrator authorization and enables per-process network throughput for all users on this machine.",
   "networkTelemetryUnavailable": "Network telemetry unavailable",
-  "networkTelemetryUnavailableDescription": "The Linux network service is missing or has stopped. Install or repair it to see live network activity.",
+  "installNetworkService": "Install network service",
+  "networkServiceSetupMessage": "Per-process network activity needs the ProcessLama system service, which is missing or has stopped. Installing it asks for administrator authorization and enables network rates for all users of this computer.",
   "networkTelemetryInstalled": "Network service installed and started.",
   "networkTelemetryInstallerMissing": "This build does not include the network service. Install a current ProcessLama package or portable bundle.",
   "networkTelemetryAuthorizationUnavailable": "System authorization is unavailable. Install the DEB or RPM package to enable network telemetry.",

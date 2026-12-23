@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Installing the network service now also works from the Linux AppImage.
+- The Network tile of a remote tab no longer installs the network service on your own computer.
 - Clicking an inspector tab no longer shows a focus outline around the selected tab.
 
 ### Changed
@@ -13,7 +15,7 @@
 - ProcessLama now uses Qt 6.12.1 LTS. On macOS it requires macOS 14.4 or later.
 - On Linux, opening and exporting snapshots and saving diagnostics now use your desktop's own file chooser instead of a generic Qt one.
 - Improved the German translation across ProcessLama for more natural terminology (for example, using "Gesamt-CPU", "Gesamt-RSS", and "Gesamt" instead of "Baum-…", clearer network/storage labels, and more idiomatic remote-host and diagnostics copy).
-- ProcessLama uses much less battery while you work in another window: it refreshes every 5 seconds while unfocused and every 10 seconds while minimized, and catches up as soon as you return. Turn this off in Preferences › Process tree if you watch processes on a second screen.
+- ProcessLama uses less energy while you work in another window: the window updates every 5 seconds while unfocused and pauses while minimized, and catches up as soon as you return. The history charts keep recording at the normal rate, so they have no compressed stretches. Turn this off in Preferences › Process tree if you watch processes on a second screen.
 - On Linux, ProcessLama also does less work on every refresh while it is in front.
 - The inspector's history charts show a thin, even gap between bars again.
 - ProcessLama now runs on Rust and Qt instead of Flutter. It looks and works the same but uses noticeably less CPU while it watches your processes. Your settings, snapshots and remote hosts carry over.
@@ -21,6 +23,8 @@
 - Resizing the window on Linux no longer shows black flashes or black edges.
 
 ### Added
+
+- On Linux without the network service, the inspector now explains what is missing where the network chart would be and installs the service with one click.
 
 - Collapse the sidebar and the inspector to slim strips with the button at the top of each (or Ctrl+B and Ctrl+I) to give the process tree more room. The collapsed sidebar keeps pinned processes, snapshots and saved filters one click away, and the collapsed inspector still shows the selected process's CPU, memory, GPU, network and storage at a glance. ProcessLama remembers which panes you collapsed.
 
@@ -167,6 +171,19 @@
   process tree.
 
 ## [Unreleased Beta]
+
+### Fixed
+
+- Installing the network service now also works from the Linux AppImage.
+- The Network tile of a remote tab no longer installs the network service on your own computer.
+
+### Changed
+
+- History charts no longer have compressed stretches from when another window had the focus: ProcessLama keeps recording at the normal rate and only updates its window less often. This uses a little more CPU in the background than before.
+
+### Added
+
+- On Linux without the network service, the inspector now explains what is missing where the network chart would be and installs the service with one click.
 
 ## [2.0.0-beta.10] - 2026-12-23
 

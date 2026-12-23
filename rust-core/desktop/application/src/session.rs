@@ -45,8 +45,12 @@ pub struct ProcessSession {
     disposed: bool,
     polling_interval_ms: u32,
     window_activity: WindowActivity,
-    /// Whether an unfocused or hidden window slows refreshes down.
+    /// Whether an unfocused or hidden window publishes samples less often.
     reduce_background_refresh: bool,
+    /// When a sample was last published.
+    last_sample_publish: u64,
+    /// Whether samples were recorded since the last publication.
+    publish_pending: bool,
     /// Whether the inspector shows a page that reads the selection's detail.
     detail_visible: bool,
 
@@ -111,6 +115,8 @@ impl ProcessSession {
             polling_interval_ms: processlama_domain::DEFAULT_POLLING_INTERVAL_MS,
             window_activity: WindowActivity::Focused,
             reduce_background_refresh: true,
+            last_sample_publish: 0,
+            publish_pending: false,
             detail_visible: true,
             filter: String::new(),
             search_options: SearchOptions::default(),
@@ -244,19 +250,23 @@ impl ProcessSession {
     }
 
     /// Records whether the window is focused, merely visible, or hidden.
-    /// Regaining the focus samples at once instead of waiting out the slow
-    /// interval.
+    /// The cadence stays the same, so histories are evenly spaced whichever
+    /// window had the focus; only publishing slows down, and it catches up at
+    /// once when the window allows it again.
     pub fn set_window_activity(&mut self, activity: WindowActivity, now: u64) {
         if self.window_activity == activity || self.disposed {
             return;
         }
-        let was_throttled = self.refresh_floor_ms().is_some();
+        let was_hidden = self.publish_interval_ms().is_none();
+        let was_throttled = self.publish_interval_ms() != Some(0);
         self.window_activity = activity;
-        self.configure_cadence();
         self.configure_detail_timer(now);
-        if was_throttled && self.refresh_floor_ms().is_none() && self.active {
-            self.refresh();
-            self.refresh_inspector_detail();
+        let shown = was_hidden && self.publish_interval_ms().is_some();
+        if shown || (was_throttled && self.publish_interval_ms() == Some(0)) {
+            self.publish_pending_samples(now);
+            if self.active {
+                self.refresh_inspector_detail();
+            }
         }
     }
 
@@ -273,13 +283,46 @@ impl ProcessSession {
         }
     }
 
-    /// The slowest refresh the window currently allows, or None.
-    fn refresh_floor_ms(&self) -> Option<u32> {
+    /// The least time between two published samples, or None for no
+    /// publishing at all.
+    fn publish_interval_ms(&self) -> Option<u64> {
         if self.reduce_background_refresh {
-            self.window_activity.refresh_floor_ms()
+            self.window_activity.publish_interval_ms()
         } else {
-            None
+            Some(0)
         }
+    }
+
+    /// When recorded samples are to be published.
+    fn next_publish(&self) -> Option<u64> {
+        if !self.publish_pending || self.disposed {
+            return None;
+        }
+        self.publish_interval_ms()
+            .map(|interval| self.last_sample_publish + interval)
+    }
+
+    fn publish_pending_samples(&mut self, now: u64) {
+        if self.publish_pending {
+            self.publish_sample(now);
+        }
+    }
+
+    /// Publishes the newest recorded sample.
+    fn publish_sample(&mut self, now: u64) {
+        self.last_sample_publish = now;
+        self.publish_tree(true, true, now);
+    }
+
+    /// Publishes the sample just recorded, or leaves it for `next_publish`.
+    /// Returns whether it was published.
+    fn publish_or_defer_sample(&mut self, now: u64) -> bool {
+        self.publish_pending = true;
+        let due = self.next_publish().is_some_and(|at| at <= now);
+        if due {
+            self.publish_sample(now);
+        }
+        due
     }
 
     pub fn set_background_cadence(&mut self, cadence: Cadence) {
@@ -326,6 +369,9 @@ impl ProcessSession {
         self.reduce_background_refresh = settings.reduce_background_refresh;
         self.configure_cadence();
         self.configure_detail_timer(now);
+        if self.publish_interval_ms() == Some(0) {
+            self.publish_pending_samples(now);
+        }
     }
 
     /// Requests a sample now, unless a snapshot is shown or the window resizes.
@@ -338,7 +384,8 @@ impl ProcessSession {
 
     /// Selects the source cadence: paused for a loaded snapshot or while the
     /// window resizes, live while the tab shows, background while another tab
-    /// does. An unfocused or hidden window slows either down to its floor.
+    /// does. The window's focus does not matter: histories count samples, so a
+    /// cadence that followed the focus would compress their time axis.
     fn configure_cadence(&mut self) {
         if self.disposed || !self.initialized {
             return;
@@ -346,27 +393,18 @@ impl ProcessSession {
         let cadence = if self.loaded_snapshot_path.is_some() || self.window_resizing {
             Cadence::Paused
         } else if self.active {
-            match self.refresh_floor_ms() {
-                Some(floor) => Cadence::Background(self.polling_interval_ms.max(floor)),
-                None => Cadence::Live(self.polling_interval_ms),
-            }
+            Cadence::Live(self.polling_interval_ms)
         } else {
-            match (self.background_cadence, self.refresh_floor_ms()) {
-                (Cadence::Live(ms) | Cadence::Background(ms), Some(floor)) => {
-                    Cadence::Background(ms.max(floor))
-                }
-                (cadence, _) => cadence,
-            }
+            self.background_cadence
         };
         self.source.set_cadence(cadence, self.polling_interval_ms);
     }
 
-    /// How often the inspector refreshes the selection's detail.
-    fn detail_interval_ms(&self) -> u64 {
-        self.refresh_floor_ms()
-            .map_or(INSPECTOR_DETAIL_INTERVAL_MS, |floor| {
-                INSPECTOR_DETAIL_INTERVAL_MS.max(u64::from(floor))
-            })
+    /// How often the inspector refreshes the selection's detail; None while
+    /// nobody can see it.
+    fn detail_interval_ms(&self) -> Option<u64> {
+        self.publish_interval_ms()
+            .map(|interval| interval.max(INSPECTOR_DETAIL_INTERVAL_MS))
     }
 
     fn configure_detail_timer(&mut self, now: u64) {
@@ -378,25 +416,32 @@ impl ProcessSession {
         {
             None
         } else {
-            Some(now + self.detail_interval_ms())
+            self.detail_interval_ms().map(|interval| now + interval)
         };
     }
 
     // Timers
 
     pub fn next_deadline(&self) -> Option<u64> {
-        match (self.order_lock.next_deadline(), self.next_detail_refresh) {
-            (Some(a), Some(b)) => Some(a.min(b)),
-            (a, b) => a.or(b),
-        }
+        [
+            self.order_lock.next_deadline(),
+            self.next_detail_refresh,
+            self.next_publish(),
+        ]
+        .into_iter()
+        .flatten()
+        .min()
     }
 
     pub fn on_time(&mut self, now: u64) {
         if self.order_lock.on_time(now) {
             self.publish_tree(true, false, now);
         }
+        if self.next_publish().is_some_and(|at| at <= now) {
+            self.publish_sample(now);
+        }
         if self.next_detail_refresh.is_some_and(|at| at <= now) {
-            self.next_detail_refresh = Some(now + self.detail_interval_ms());
+            self.next_detail_refresh = self.detail_interval_ms().map(|interval| now + interval);
             self.refresh_inspector_detail();
         }
     }
@@ -414,7 +459,7 @@ impl ProcessSession {
             self.display_records = self.active_snapshot.processes.clone();
             self.change_markers.clear();
             self.rebuild_tree_caches(true);
-            self.publish_tree(true, true, now);
+            self.publish_or_defer_sample(now);
         } else {
             self.apply_snapshot(next, now);
         }
@@ -469,7 +514,12 @@ impl ProcessSession {
         self.display_records = display;
         self.change_markers = markers;
         self.rebuild_tree_caches(true);
-        self.publish_tree(true, true, now);
+        if first {
+            // Nothing is on screen yet, or a loaded snapshot replaced it.
+            self.publish_sample(now);
+        } else if !self.publish_or_defer_sample(now) {
+            return;
+        }
         let detail_identity = self.selected_detail.as_ref().map(|detail| detail.identity);
         if detail_identity != self.selected {
             self.refresh_inspector_detail();
@@ -823,7 +873,11 @@ impl ProcessSession {
         };
         if self.selected == Some(identity) && self.detail_generation == generation {
             self.selected_detail = Some(Arc::new(detail));
-            self.publish_inspector();
+            // The published rows are older than the recorded samples while a
+            // publication is pending; that publication carries the detail.
+            if !self.publish_pending {
+                self.publish_inspector();
+            }
         }
     }
 
@@ -1152,6 +1206,7 @@ impl ProcessSession {
         record_metrics: bool,
         _now: u64,
     ) {
+        self.publish_pending = false;
         let previous_order = self.previous_visible_order();
         let order_locked_by_interaction =
             allow_interaction_order_lock && self.order_lock.locked() && !previous_order.is_empty();
